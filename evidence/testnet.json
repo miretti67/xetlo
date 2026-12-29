@@ -1,0 +1,40 @@
+{
+  "network": "testnet",
+  "hash": "acddeff624bcca215984d2016b92eaeebb4d734d472fb3463a5222ad0ce63856",
+  "successful": true,
+  "createdAt": "2026-12-29T12:41:26Z",
+  "ledger": 6504885,
+  "source": "GBN5JRO5JNUY64WVRA4OCZ7PLRXB2JI27KUNVFHYWVAFFE3RQXCQ3A5Q",
+  "destination": "GDSVQDAOXJY4WUEIJB6CY6WIVO2FGU7QSKCPHY32SOMRYOSMJL2W7S2R",
+  "operations": [
+    {
+      "id": "27938268339269633",
+      "transaction_hash": "acddeff624bcca215984d2016b92eaeebb4d734d472fb3463a5222ad0ce63856",
+      "transaction_successful": true,
+      "type": "payment",
+      "amount": "102.5500000",
+      "asset_type": "native",
+      "from": "GBN5JRO5JNUY64WVRA4OCZ7PLRXB2JI27KUNVFHYWVAFFE3RQXCQ3A5Q",
+      "to": "GDSVQDAOXJY4WUEIJB6CY6WIVO2FGU7QSKCPHY32SOMRYOSMJL2W7S2R",
+      "created_at": "2026-12-29T12:41:26Z",
+      "asset_code": "XLM",
+      "asset_issuer": null
+    },
+    {
+      "id": "27938268339269634",
+      "transaction_hash": "acddeff624bcca215984d2016b92eaeebb4d734d472fb3463a5222ad0ce63856",
+      "transaction_successful": true,
+      "type": "payment",
+      "amount": "0.9300000",
+      "asset_type": "native",
+      "from": "GBN5JRO5JNUY64WVRA4OCZ7PLRXB2JI27KUNVFHYWVAFFE3RQXCQ3A5Q",
+      "to": "GDSVQDAOXJY4WUEIJB6CY6WIVO2FGU7QSKCPHY32SOMRYOSMJL2W7S2R",
+      "created_at": "2026-12-29T12:41:26Z",
+      "asset_code": "XLM",
+      "asset_issuer": null
+    }
+  ],
+  "horizon": "https://horizon-testnet.stellar.org/transactions/acddeff624bcca215984d2016b92eaeebb4d734d472fb3463a5222ad0ce63856/operations",
+  "explorer": "https://stellar.expert/explorer/testnet/tx/acddeff624bcca215984d2016b92eaeebb4d734d472fb3463a5222ad0ce63856",
+  "verifiedAt": "2026-12-29T12:42:16.371979+00:00"
+}

@@ -1,0 +1,47 @@
+✔ P0d — reference passes all 12 independent fixtures; counts from journal (11.363511ms)
+✔ P0a — faulty hash adapter misses second operation for precise reason (7.197844ms)
+✔ P0b — correct adapter posts two distinct operation IDs and both amounts (2.920263ms)
+✔ P0c — repeated delivery records one 50 USDC entry and no additional credit (2.020534ms)
+✔ issuer must match exact configured asset (1.91227ms)
+✔ text and large numeric memo pairs route to different customers; muxed route supported (2.440548ms)
+✔ public fixture preserves observed IDs, amounts, asset issuer, hash but maps to synthetic pool (0.453365ms)
+✔ strict send and strict receive use received amounts/assets (2.15651ms)
+✔ policy changes declared decisions without crediting invalid deposits (0.934152ms)
+✔ invalid policies rejected (3.492739ms)
+✔ decimal math does not use floating point or lose seven decimal places (0.393575ms)
+✔ P2 — claimed return without journal entry cannot pass (0.67529ms)
+✔ P2 — recorded ledger entry, not optimistic return, decides actual (0.89322ms)
+✔ P2 — writes outside active delivery rejected and snapshots cannot mutate journal (0.162836ms)
+✔ P2 — detects recorded journal error: wrongCustomer (0.649712ms)
+✔ P2 — detects recorded journal error: wrongOperation (3.042223ms)
+✔ P2 — detects recorded journal error: wrongAsset (0.788352ms)
+✔ P2 — detects recorded journal error: wrongIssuer (1.109217ms)
+✔ P2 — detects recorded journal error: wrongAmount (1.606208ms)
+✔ P2 — detects recorded journal error: duplicate (0.903846ms)
+✔ P2 — detects recorded journal error: missing (0.407986ms)
+✔ P2 — detects recorded journal error: precision (1.82264ms)
+✔ P2 — detects recorded journal error: number (1.920122ms)
+✔ P2 — detects recorded journal error: zero (0.530341ms)
+✔ P2 — detects recorded journal error: exception (0.467436ms)
+✔ adapter cannot mutate independent expected policy (0.58924ms)
+✔ CLI default and negative exit codes and evidence (389.951216ms)
+✔ CLI one-command demo detects deliberate failure and exits 0 (233.945465ms)
+✔ CLI reports valid JSON for both adapters (301.303616ms)
+✔ CLI policy and usage errors (677.788498ms)
+✔ P1 — testnet and public proof data replay both adapters (2.324012ms)
+✔ UI replay single source: both themes use same model; rapid mode switching never contradicts (1.362639ms)
+✔ UI refuses inconsistent passing report instead of rendering contradictory state (0.419224ms)
+✔ generated browser report matches freshly computed journal data exactly (10.51628ms)
+✔ P3 — import validates hash/network, fetches exact Horizon URLs and replays (9.45668ms)
+✔ P3 — invalid inputs never make a network request (0.814221ms)
+✔ P3 — unsupported/mismatched asset, destination, op IDs and non-payment rejected (0.564643ms)
+✔ P3 — Horizon 404 returns a clear error (0.415749ms)
+✔ P3 — local import endpoint is read-only and returns generated replay (113.062086ms)
+ℹ tests 39
+ℹ suites 0
+ℹ pass 39
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2130.443511

@@ -1,0 +1,40 @@
+{
+  "network": "public",
+  "hash": "716696d9565e3d993f35c90078128022ec1a97d406faf97a1d911f07df597011",
+  "successful": true,
+  "createdAt": "2026-12-17T14:05:30Z",
+  "ledger": null,
+  "source": null,
+  "destination": "GCRYYM5HBFCV6OMZZTEIJAHPHUINI7JXTZXJD2ZCJOGIU53QRHKXJMVV",
+  "operations": [
+    {
+      "id": "283661119359664129",
+      "transaction_hash": "716696d9565e3d993f35c90078128022ec1a97d406faf97a1d911f07df597011",
+      "transaction_successful": true,
+      "type": "payment",
+      "amount": "102.5500000",
+      "asset_type": "credit_alphanum4",
+      "from": "GD3ST2RN3LLRQ5C5N3PB7PJXQHUYYH4DORMXO5HSXYCKCF6YDQN5IMAP",
+      "to": "GCRYYM5HBFCV6OMZZTEIJAHPHUINI7JXTZXJD2ZCJOGIU53QRHKXJMVV",
+      "created_at": "2026-12-17T14:05:30Z",
+      "asset_code": "USDC",
+      "asset_issuer": "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN"
+    },
+    {
+      "id": "283661119359664130",
+      "transaction_hash": "716696d9565e3d993f35c90078128022ec1a97d406faf97a1d911f07df597011",
+      "transaction_successful": true,
+      "type": "payment",
+      "amount": "0.9300000",
+      "asset_type": "credit_alphanum4",
+      "from": "GCAQSQVXUJZPDND4EUWQYRCJ64IGQ3REQK2CVSXHUQQ26GCTEMIGJDSC",
+      "to": "GCRYYM5HBFCV6OMZZTEIJAHPHUINI7JXTZXJD2ZCJOGIU53QRHKXJMVV",
+      "created_at": "2026-12-17T14:05:30Z",
+      "asset_code": "USDC",
+      "asset_issuer": "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN"
+    }
+  ],
+  "horizon": "https://horizon.stellar.org/transactions/716696d9565e3d993f35c90078128022ec1a97d406faf97a1d911f07df597011/operations",
+  "explorer": "https://stellar.expert/explorer/public/tx/716696d9565e3d993f35c90078128022ec1a97d406faf97a1d911f07df597011",
+  "verifiedAt": "2026-12-29T12:42:16.372497+00:00"
+}

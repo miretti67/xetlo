@@ -1,0 +1,15 @@
+{
+  "name": "xetlo",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Local deposit-credit integrity checks for Stellar.",
+  "type": "commonjs",
+  "scripts": {
+    "demo": "node check.js --demo",
+    "test": "node --test",
+    "build": "node scripts/build-web.js",
+    "dev": "node scripts/serve.js"
+  },
+  "engines": {"node": ">=22"},
+  "license": "UNLICENSED"
+}

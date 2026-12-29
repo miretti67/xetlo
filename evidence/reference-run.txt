@@ -1,0 +1,38 @@
+Adapter: reference | Simulated journal entries
+PASS 01 Standard XLM [Validate]
+  expected [1 credits] Customer A 1.0000001 XLM (283000000000004097) | total 1.0000001 XLM
+  actual   [1 credits] Customer A 1.0000001 XLM (283000000000004097) | total 1.0000001 XLM
+PASS 02 Circle USDC [Validate]
+  expected [1 credits] Customer A 12.34 USDC@Circle (283000000000008193) | total 12.34 USDC
+  actual   [1 credits] Customer A 12.34 USDC@Circle (283000000000008193) | total 12.34 USDC
+PASS 03 Other USDC issuer [Validate]
+  expected [0 credits] reject (ISSUER_NOT_ALLOWED) | total 0
+  actual   [0 credits] reject (ISSUER_NOT_ALLOWED) | total 0
+PASS 04 Text memo 0007 vs 7 [Identify]
+  expected [2 credits] Customer A 7.00 XLM (283000000000016385) / Customer B 7.00 XLM (283000000000057345) | total 14.00 XLM
+  actual   [2 credits] Customer A 7.00 XLM (283000000000016385) / Customer B 7.00 XLM (283000000000057345) | total 14.00 XLM
+PASS 05 Numeric memo precision [Identify]
+  expected [2 credits] Customer A 2.00 XLM (283000000000020481) / Customer B 2.00 XLM (283000000000061441) | total 4.00 XLM
+  actual   [2 credits] Customer A 2.00 XLM (283000000000020481) / Customer B 2.00 XLM (283000000000061441) | total 4.00 XLM
+PASS 06 Missing memo [Identify]
+  expected [0 credits] review (MISSING_REFERENCE) | total 0
+  actual   [0 credits] review (MISSING_REFERENCE) | total 0
+PASS 07 Unknown reference [Identify]
+  expected [0 credits] review (UNKNOWN_REFERENCE) | total 0
+  actual   [0 credits] review (UNKNOWN_REFERENCE) | total 0
+PASS 08 Muxed destination [Identify]
+  expected [1 credits] Customer B 5.00 XLM (283000000000032769) | total 5.00 XLM
+  actual   [1 credits] Customer B 5.00 XLM (283000000000032769) | total 5.00 XLM
+PASS 09 Two operations / one hash [Protect]
+  expected [2 credits] Customer A 102.55 USDC@Circle (283661119359664129) / Customer A 0.93 USDC@Circle (283661119359664130) | total 103.48 USDC
+  actual   [2 credits] Customer A 102.55 USDC@Circle (283661119359664129) / Customer A 0.93 USDC@Circle (283661119359664130) | total 103.48 USDC
+PASS 10 Repeated delivery [Protect]
+  expected [1 credits] Customer A 50.00 USDC@Circle (283000000000040961) / duplicate (OPERATION_ALREADY_CREDITED) | total 50.00 USDC
+  actual   [1 credits] Customer A 50.00 USDC@Circle (283000000000040961) / duplicate (OPERATION_ALREADY_CREDITED) | total 50.00 USDC
+PASS 11 Strict send + receive [Validate]
+  expected [2 credits] Customer A 8.72 USDC@Circle (283000000000045057) / Customer B 13.01 XLM (283000000000053249) | total 8.72 USDC, 13.01 XLM
+  actual   [2 credits] Customer A 8.72 USDC@Circle (283000000000045057) / Customer B 13.01 XLM (283000000000053249) | total 8.72 USDC, 13.01 XLM
+PASS 12 Account merge [Validate]
+  expected [0 credits] reject (UNSUPPORTED_OPERATION) | total 0
+  actual   [0 credits] reject (UNSUPPORTED_OPERATION) | total 0
+12/12 passed, 0 failed

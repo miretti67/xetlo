@@ -1,0 +1,855 @@
+{
+  "policy": {
+    "numeric": "credit",
+    "missing": "review",
+    "unknown": "review",
+    "issuer": "reject",
+    "unsupported": "reject"
+  },
+  "total": 12,
+  "passed": 12,
+  "failed": 0,
+  "results": [
+    {
+      "id": 1,
+      "name": "Standard XLM",
+      "group": "Validate",
+      "inputs": [
+        {
+          "operationId": "283000000000004097",
+          "transactionHash": "0000000000000000000000000000000000000000000000000000000000000001",
+          "amount": "1.0000001",
+          "asset": "XLM",
+          "issuer": null,
+          "type": "payment"
+        }
+      ],
+      "pass": true,
+      "expected": {
+        "count": 1,
+        "totals": [
+          {
+            "asset": "XLM",
+            "issuer": null,
+            "amount": "1.0000001"
+          }
+        ],
+        "events": [
+          [
+            {
+              "status": "credit",
+              "operationId": "283000000000004097",
+              "customer": "Customer A",
+              "asset": "XLM",
+              "issuer": null,
+              "amount": "1.0000001",
+              "reason": "CREDIT_POSTED"
+            }
+          ]
+        ]
+      },
+      "actual": {
+        "count": 1,
+        "totals": [
+          {
+            "asset": "XLM",
+            "issuer": null,
+            "amount": "1.0000001"
+          }
+        ],
+        "events": [
+          [
+            {
+              "status": "credit",
+              "operationId": "283000000000004097",
+              "customer": "Customer A",
+              "asset": "XLM",
+              "issuer": null,
+              "amount": "1.0000001",
+              "reason": "CREDIT_POSTED"
+            }
+          ]
+        ]
+      },
+      "reasonCodes": [],
+      "error": null
+    },
+    {
+      "id": 2,
+      "name": "Circle USDC",
+      "group": "Validate",
+      "inputs": [
+        {
+          "operationId": "283000000000008193",
+          "transactionHash": "0000000000000000000000000000000000000000000000000000000000000002",
+          "amount": "12.3400000",
+          "asset": "USDC",
+          "issuer": "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+          "type": "payment"
+        }
+      ],
+      "pass": true,
+      "expected": {
+        "count": 1,
+        "totals": [
+          {
+            "asset": "USDC",
+            "issuer": "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+            "amount": "12.34"
+          }
+        ],
+        "events": [
+          [
+            {
+              "status": "credit",
+              "operationId": "283000000000008193",
+              "customer": "Customer A",
+              "asset": "USDC",
+              "issuer": "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+              "amount": "12.34",
+              "reason": "CREDIT_POSTED"
+            }
+          ]
+        ]
+      },
+      "actual": {
+        "count": 1,
+        "totals": [
+          {
+            "asset": "USDC",
+            "issuer": "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+            "amount": "12.34"
+          }
+        ],
+        "events": [
+          [
+            {
+              "status": "credit",
+              "operationId": "283000000000008193",
+              "customer": "Customer A",
+              "asset": "USDC",
+              "issuer": "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+              "amount": "12.34",
+              "reason": "CREDIT_POSTED"
+            }
+          ]
+        ]
+      },
+      "reasonCodes": [],
+      "error": null
+    },
+    {
+      "id": 3,
+      "name": "Other USDC issuer",
+      "group": "Validate",
+      "inputs": [
+        {
+          "operationId": "283000000000012289",
+          "transactionHash": "0000000000000000000000000000000000000000000000000000000000000003",
+          "amount": "5.0000000",
+          "asset": "USDC",
+          "issuer": "GAQSCIJBEEQSCIJBEEQSCIJBEEQSCIJBEEQSCIJBEEQSCIJBEEQSCB5Q",
+          "type": "payment"
+        }
+      ],
+      "pass": true,
+      "expected": {
+        "count": 0,
+        "totals": [],
+        "events": [
+          [
+            {
+              "status": "reject",
+              "operationId": "283000000000012289",
+              "reason": "ISSUER_NOT_ALLOWED"
+            }
+          ]
+        ]
+      },
+      "actual": {
+        "count": 0,
+        "totals": [],
+        "events": [
+          [
+            {
+              "status": "reject",
+              "operationId": "283000000000012289",
+              "reason": "ISSUER_NOT_ALLOWED"
+            }
+          ]
+        ]
+      },
+      "reasonCodes": [],
+      "error": null
+    },
+    {
+      "id": 4,
+      "name": "Text memo 0007 vs 7",
+      "group": "Identify",
+      "inputs": [
+        {
+          "operationId": "283000000000016385",
+          "transactionHash": "0000000000000000000000000000000000000000000000000000000000000004",
+          "amount": "7.0000000",
+          "asset": "XLM",
+          "issuer": null,
+          "type": "payment"
+        },
+        {
+          "operationId": "283000000000057345",
+          "transactionHash": "000000000000000000000000000000000000000000000000000000000000000e",
+          "amount": "7.0000000",
+          "asset": "XLM",
+          "issuer": null,
+          "type": "payment"
+        }
+      ],
+      "pass": true,
+      "expected": {
+        "count": 2,
+        "totals": [
+          {
+            "asset": "XLM",
+            "issuer": null,
+            "amount": "14.00"
+          }
+        ],
+        "events": [
+          [
+            {
+              "status": "credit",
+              "operationId": "283000000000016385",
+              "customer": "Customer A",
+              "asset": "XLM",
+              "issuer": null,
+              "amount": "7.00",
+              "reason": "CREDIT_POSTED"
+            }
+          ],
+          [
+            {
+              "status": "credit",
+              "operationId": "283000000000057345",
+              "customer": "Customer B",
+              "asset": "XLM",
+              "issuer": null,
+              "amount": "7.00",
+              "reason": "CREDIT_POSTED"
+            }
+          ]
+        ]
+      },
+      "actual": {
+        "count": 2,
+        "totals": [
+          {
+            "asset": "XLM",
+            "issuer": null,
+            "amount": "14.00"
+          }
+        ],
+        "events": [
+          [
+            {
+              "status": "credit",
+              "operationId": "283000000000016385",
+              "customer": "Customer A",
+              "asset": "XLM",
+              "issuer": null,
+              "amount": "7.00",
+              "reason": "CREDIT_POSTED"
+            }
+          ],
+          [
+            {
+              "status": "credit",
+              "operationId": "283000000000057345",
+              "customer": "Customer B",
+              "asset": "XLM",
+              "issuer": null,
+              "amount": "7.00",
+              "reason": "CREDIT_POSTED"
+            }
+          ]
+        ]
+      },
+      "reasonCodes": [],
+      "error": null
+    },
+    {
+      "id": 5,
+      "name": "Numeric memo precision",
+      "group": "Identify",
+      "inputs": [
+        {
+          "operationId": "283000000000020481",
+          "transactionHash": "0000000000000000000000000000000000000000000000000000000000000005",
+          "amount": "2.0000000",
+          "asset": "XLM",
+          "issuer": null,
+          "type": "payment"
+        },
+        {
+          "operationId": "283000000000061441",
+          "transactionHash": "000000000000000000000000000000000000000000000000000000000000000f",
+          "amount": "2.0000000",
+          "asset": "XLM",
+          "issuer": null,
+          "type": "payment"
+        }
+      ],
+      "pass": true,
+      "expected": {
+        "count": 2,
+        "totals": [
+          {
+            "asset": "XLM",
+            "issuer": null,
+            "amount": "4.00"
+          }
+        ],
+        "events": [
+          [
+            {
+              "status": "credit",
+              "operationId": "283000000000020481",
+              "customer": "Customer A",
+              "asset": "XLM",
+              "issuer": null,
+              "amount": "2.00",
+              "reason": "CREDIT_POSTED"
+            }
+          ],
+          [
+            {
+              "status": "credit",
+              "operationId": "283000000000061441",
+              "customer": "Customer B",
+              "asset": "XLM",
+              "issuer": null,
+              "amount": "2.00",
+              "reason": "CREDIT_POSTED"
+            }
+          ]
+        ]
+      },
+      "actual": {
+        "count": 2,
+        "totals": [
+          {
+            "asset": "XLM",
+            "issuer": null,
+            "amount": "4.00"
+          }
+        ],
+        "events": [
+          [
+            {
+              "status": "credit",
+              "operationId": "283000000000020481",
+              "customer": "Customer A",
+              "asset": "XLM",
+              "issuer": null,
+              "amount": "2.00",
+              "reason": "CREDIT_POSTED"
+            }
+          ],
+          [
+            {
+              "status": "credit",
+              "operationId": "283000000000061441",
+              "customer": "Customer B",
+              "asset": "XLM",
+              "issuer": null,
+              "amount": "2.00",
+              "reason": "CREDIT_POSTED"
+            }
+          ]
+        ]
+      },
+      "reasonCodes": [],
+      "error": null
+    },
+    {
+      "id": 6,
+      "name": "Missing memo",
+      "group": "Identify",
+      "inputs": [
+        {
+          "operationId": "283000000000024577",
+          "transactionHash": "0000000000000000000000000000000000000000000000000000000000000006",
+          "amount": "3.0000000",
+          "asset": "XLM",
+          "issuer": null,
+          "type": "payment"
+        }
+      ],
+      "pass": true,
+      "expected": {
+        "count": 0,
+        "totals": [],
+        "events": [
+          [
+            {
+              "status": "review",
+              "operationId": "283000000000024577",
+              "reason": "MISSING_REFERENCE"
+            }
+          ]
+        ]
+      },
+      "actual": {
+        "count": 0,
+        "totals": [],
+        "events": [
+          [
+            {
+              "status": "review",
+              "operationId": "283000000000024577",
+              "reason": "MISSING_REFERENCE"
+            }
+          ]
+        ]
+      },
+      "reasonCodes": [],
+      "error": null
+    },
+    {
+      "id": 7,
+      "name": "Unknown reference",
+      "group": "Identify",
+      "inputs": [
+        {
+          "operationId": "283000000000028673",
+          "transactionHash": "0000000000000000000000000000000000000000000000000000000000000007",
+          "amount": "4.0000000",
+          "asset": "XLM",
+          "issuer": null,
+          "type": "payment"
+        }
+      ],
+      "pass": true,
+      "expected": {
+        "count": 0,
+        "totals": [],
+        "events": [
+          [
+            {
+              "status": "review",
+              "operationId": "283000000000028673",
+              "reason": "UNKNOWN_REFERENCE"
+            }
+          ]
+        ]
+      },
+      "actual": {
+        "count": 0,
+        "totals": [],
+        "events": [
+          [
+            {
+              "status": "review",
+              "operationId": "283000000000028673",
+              "reason": "UNKNOWN_REFERENCE"
+            }
+          ]
+        ]
+      },
+      "reasonCodes": [],
+      "error": null
+    },
+    {
+      "id": 8,
+      "name": "Muxed destination",
+      "group": "Identify",
+      "inputs": [
+        {
+          "operationId": "283000000000032769",
+          "transactionHash": "0000000000000000000000000000000000000000000000000000000000000008",
+          "amount": "5.0000000",
+          "asset": "XLM",
+          "issuer": null,
+          "type": "payment"
+        }
+      ],
+      "pass": true,
+      "expected": {
+        "count": 1,
+        "totals": [
+          {
+            "asset": "XLM",
+            "issuer": null,
+            "amount": "5.00"
+          }
+        ],
+        "events": [
+          [
+            {
+              "status": "credit",
+              "operationId": "283000000000032769",
+              "customer": "Customer B",
+              "asset": "XLM",
+              "issuer": null,
+              "amount": "5.00",
+              "reason": "CREDIT_POSTED"
+            }
+          ]
+        ]
+      },
+      "actual": {
+        "count": 1,
+        "totals": [
+          {
+            "asset": "XLM",
+            "issuer": null,
+            "amount": "5.00"
+          }
+        ],
+        "events": [
+          [
+            {
+              "status": "credit",
+              "operationId": "283000000000032769",
+              "customer": "Customer B",
+              "asset": "XLM",
+              "issuer": null,
+              "amount": "5.00",
+              "reason": "CREDIT_POSTED"
+            }
+          ]
+        ]
+      },
+      "reasonCodes": [],
+      "error": null
+    },
+    {
+      "id": 9,
+      "name": "Two operations / one hash",
+      "group": "Protect",
+      "inputs": [
+        {
+          "operationId": "283661119359664129",
+          "transactionHash": "716696d9565e3d993f35c90078128022ec1a97d406faf97a1d911f07df597011",
+          "amount": "102.5500000",
+          "asset": "USDC",
+          "issuer": "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+          "type": "payment"
+        },
+        {
+          "operationId": "283661119359664130",
+          "transactionHash": "716696d9565e3d993f35c90078128022ec1a97d406faf97a1d911f07df597011",
+          "amount": "0.9300000",
+          "asset": "USDC",
+          "issuer": "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+          "type": "payment"
+        }
+      ],
+      "pass": true,
+      "expected": {
+        "count": 2,
+        "totals": [
+          {
+            "asset": "USDC",
+            "issuer": "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+            "amount": "103.48"
+          }
+        ],
+        "events": [
+          [
+            {
+              "status": "credit",
+              "operationId": "283661119359664129",
+              "customer": "Customer A",
+              "asset": "USDC",
+              "issuer": "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+              "amount": "102.55",
+              "reason": "CREDIT_POSTED"
+            }
+          ],
+          [
+            {
+              "status": "credit",
+              "operationId": "283661119359664130",
+              "customer": "Customer A",
+              "asset": "USDC",
+              "issuer": "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+              "amount": "0.93",
+              "reason": "CREDIT_POSTED"
+            }
+          ]
+        ]
+      },
+      "actual": {
+        "count": 2,
+        "totals": [
+          {
+            "asset": "USDC",
+            "issuer": "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+            "amount": "103.48"
+          }
+        ],
+        "events": [
+          [
+            {
+              "status": "credit",
+              "operationId": "283661119359664129",
+              "customer": "Customer A",
+              "asset": "USDC",
+              "issuer": "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+              "amount": "102.55",
+              "reason": "CREDIT_POSTED"
+            }
+          ],
+          [
+            {
+              "status": "credit",
+              "operationId": "283661119359664130",
+              "customer": "Customer A",
+              "asset": "USDC",
+              "issuer": "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+              "amount": "0.93",
+              "reason": "CREDIT_POSTED"
+            }
+          ]
+        ]
+      },
+      "reasonCodes": [],
+      "error": null
+    },
+    {
+      "id": 10,
+      "name": "Repeated delivery",
+      "group": "Protect",
+      "inputs": [
+        {
+          "operationId": "283000000000040961",
+          "transactionHash": "000000000000000000000000000000000000000000000000000000000000000a",
+          "amount": "50.0000000",
+          "asset": "USDC",
+          "issuer": "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+          "type": "payment"
+        },
+        {
+          "operationId": "283000000000040961",
+          "transactionHash": "000000000000000000000000000000000000000000000000000000000000000a",
+          "amount": "50.0000000",
+          "asset": "USDC",
+          "issuer": "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+          "type": "payment"
+        }
+      ],
+      "pass": true,
+      "expected": {
+        "count": 1,
+        "totals": [
+          {
+            "asset": "USDC",
+            "issuer": "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+            "amount": "50.00"
+          }
+        ],
+        "events": [
+          [
+            {
+              "status": "credit",
+              "operationId": "283000000000040961",
+              "customer": "Customer A",
+              "asset": "USDC",
+              "issuer": "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+              "amount": "50.00",
+              "reason": "CREDIT_POSTED"
+            }
+          ],
+          [
+            {
+              "status": "duplicate",
+              "operationId": "283000000000040961",
+              "reason": "OPERATION_ALREADY_CREDITED"
+            }
+          ]
+        ]
+      },
+      "actual": {
+        "count": 1,
+        "totals": [
+          {
+            "asset": "USDC",
+            "issuer": "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+            "amount": "50.00"
+          }
+        ],
+        "events": [
+          [
+            {
+              "status": "credit",
+              "operationId": "283000000000040961",
+              "customer": "Customer A",
+              "asset": "USDC",
+              "issuer": "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+              "amount": "50.00",
+              "reason": "CREDIT_POSTED"
+            }
+          ],
+          [
+            {
+              "status": "duplicate",
+              "operationId": "283000000000040961",
+              "reason": "OPERATION_ALREADY_CREDITED"
+            }
+          ]
+        ]
+      },
+      "reasonCodes": [],
+      "error": null
+    },
+    {
+      "id": 11,
+      "name": "Strict send + receive",
+      "group": "Validate",
+      "inputs": [
+        {
+          "operationId": "283000000000045057",
+          "transactionHash": "000000000000000000000000000000000000000000000000000000000000000b",
+          "amount": "8.7200000",
+          "asset": "USDC",
+          "issuer": "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+          "type": "path_payment_strict_send"
+        },
+        {
+          "operationId": "283000000000053249",
+          "transactionHash": "000000000000000000000000000000000000000000000000000000000000000d",
+          "amount": "13.0100000",
+          "asset": "XLM",
+          "issuer": null,
+          "type": "path_payment_strict_receive"
+        }
+      ],
+      "pass": true,
+      "expected": {
+        "count": 2,
+        "totals": [
+          {
+            "asset": "USDC",
+            "issuer": "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+            "amount": "8.72"
+          },
+          {
+            "asset": "XLM",
+            "issuer": null,
+            "amount": "13.01"
+          }
+        ],
+        "events": [
+          [
+            {
+              "status": "credit",
+              "operationId": "283000000000045057",
+              "customer": "Customer A",
+              "asset": "USDC",
+              "issuer": "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+              "amount": "8.72",
+              "reason": "CREDIT_POSTED"
+            }
+          ],
+          [
+            {
+              "status": "credit",
+              "operationId": "283000000000053249",
+              "customer": "Customer B",
+              "asset": "XLM",
+              "issuer": null,
+              "amount": "13.01",
+              "reason": "CREDIT_POSTED"
+            }
+          ]
+        ]
+      },
+      "actual": {
+        "count": 2,
+        "totals": [
+          {
+            "asset": "USDC",
+            "issuer": "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+            "amount": "8.72"
+          },
+          {
+            "asset": "XLM",
+            "issuer": null,
+            "amount": "13.01"
+          }
+        ],
+        "events": [
+          [
+            {
+              "status": "credit",
+              "operationId": "283000000000045057",
+              "customer": "Customer A",
+              "asset": "USDC",
+              "issuer": "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+              "amount": "8.72",
+              "reason": "CREDIT_POSTED"
+            }
+          ],
+          [
+            {
+              "status": "credit",
+              "operationId": "283000000000053249",
+              "customer": "Customer B",
+              "asset": "XLM",
+              "issuer": null,
+              "amount": "13.01",
+              "reason": "CREDIT_POSTED"
+            }
+          ]
+        ]
+      },
+      "reasonCodes": [],
+      "error": null
+    },
+    {
+      "id": 12,
+      "name": "Account merge",
+      "group": "Validate",
+      "inputs": [
+        {
+          "operationId": "283000000000049153",
+          "transactionHash": "000000000000000000000000000000000000000000000000000000000000000c",
+          "amount": null,
+          "asset": null,
+          "issuer": null,
+          "type": "account_merge"
+        }
+      ],
+      "pass": true,
+      "expected": {
+        "count": 0,
+        "totals": [],
+        "events": [
+          [
+            {
+              "status": "reject",
+              "operationId": "283000000000049153",
+              "reason": "UNSUPPORTED_OPERATION"
+            }
+          ]
+        ]
+      },
+      "actual": {
+        "count": 0,
+        "totals": [],
+        "events": [
+          [
+            {
+              "status": "reject",
+              "operationId": "283000000000049153",
+              "reason": "UNSUPPORTED_OPERATION"
+            }
+          ]
+        ]
+      },
+      "reasonCodes": [],
+      "error": null
+    }
+  ],
+  "source": "runner-owned simulated ledger journal"
+}
