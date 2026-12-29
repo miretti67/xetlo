@@ -4,9 +4,9 @@
 
 ## Judges start here · 60 seconds
 
-[Published demo](https://xetlo.elijah-isiom-7304.chatgpt.site/) · [Repository](https://github.com/miretti67/xetlo) · [Testnet transaction](https://stellar.expert/explorer/testnet/tx/acddeff624bcca215984d2016b92eaeebb4d734d472fb3463a5222ad0ce63856)
+[Live demo — Vercel (primary)](https://xetlo.vercel.app/) · [Judge demo video](https://github.com/miretti67/xetlo/releases/download/v0.4.2/xetlo-judge-demo.mp4) · [Fallback demo](https://xetlo.elijah-isiom-7304.chatgpt.site/) · [Repository](https://github.com/miretti67/xetlo) · [Testnet transaction](https://stellar.expert/explorer/testnet/tx/acddeff624bcca215984d2016b92eaeebb4d734d472fb3463a5222ad0ce63856)
 
-Use the supplied local build for v0.4.2. The public links may show an earlier revision. With Node.js 22+ run `node scripts/serve.js` and open http://127.0.0.1:4173/.
+The Vercel link above is the primary published v0.4.2 demo. To run it locally instead, use the supplied build. With Node.js 22+ run `node scripts/serve.js` and open http://127.0.0.1:4173/.
 
 1. **0–15 seconds** — Replay the [recorded payments](evidence/testnet.json). A hash-only rule skips 0.93 XLM. Switch to operation ID to see 102.55 + 0.93 = 103.48 XLM. Customer credits are simulated.
 2. **15–40 seconds** — Open Connect. Run Correct, Faulty and Blind. Inspect three synthetic deliveries (1, 2, 1) and one credits lookup. The expected two rows stay fixed.
