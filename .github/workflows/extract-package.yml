@@ -1,0 +1,34 @@
+name: Extract Xetlo package
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/extract-package.yml'
+permissions:
+  contents: write
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract v0.2.0 package into repository root
+        run: |
+          set -e
+          ZIP=$(ls *Xetlo-Stellar-Hacks-v0.2.0.zip | head -n 1)
+          echo "Package: $ZIP"
+          mkdir -p /tmp/xetlo-extract
+          unzip -q "$ZIP" -d /tmp/xetlo-extract
+          find /tmp/xetlo-extract -maxdepth 3 -print | sort
+          COUNT=$(find /tmp/xetlo-extract -mindepth 1 -maxdepth 1 | wc -l)
+          FIRST=$(find /tmp/xetlo-extract -mindepth 1 -maxdepth 1 | head -n 1)
+          if [ "$COUNT" -eq 1 ] && [ -d "$FIRST" ]; then SRC="$FIRST"; else SRC=/tmp/xetlo-extract; fi
+          echo "Source root: $SRC"
+          cp -a "$SRC"/. .
+          rm -f "$ZIP"
+          rm -f .github/workflows/extract-package.yml
+          ls -la
+          git config user.name "miretti67"
+          git config user.email "miretti67@users.noreply.github.com"
+          git add -A
+          git commit -m "Xetlo v0.2.0 - full source, screenshots and README"
+          git push
