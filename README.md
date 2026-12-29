@@ -1,6 +1,6 @@
 # Xetlo v0.4.1
 
-[Live site](https://xetlo.elijah-isiom-7304.chatgpt.site/) · [GitHub repository](https://github.com/miretti67/xetlo) · [Reproduction guide](REVIEW.md) · [Download source](web/xetlo-source.zip)
+[Live site](https://xetlo.vercel.app/) - [Fallback site](https://xetlo.elijah-isiom-7304.chatgpt.site/) · [GitHub repository](https://github.com/miretti67/xetlo) · [Reproduction guide](REVIEW.md) · [Download source](web/xetlo-source.zip)
 
 **One Stellar transaction. Two payments. Did your app credit both?**
 
@@ -203,3 +203,4 @@ Local MVP for incoming Stellar deposits. No hosted integration, production liste
 ## License and release status
 
 Original project source is provided for owner review; license is intentionally not assigned yet. Manrope is distributed under the included [SIL Open Font License](web/manrope-OFL.txt). The logo assets are preserved from the existing design. Live demo and public repository are linked at the top of this README.
+[Live site](https://xetlo.vercel.app/) · [Fallback site](https://xetlo.elijah-isiom-7304.chatgpt.site/) · [GitHub repository](https://github.com/miretti67/xetlo) · [Reproduction guide](REVIEW.md) · [Download 
