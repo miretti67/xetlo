@@ -8,6 +8,8 @@
 <title>Xetlo — Stellar payment-integrity testing</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22100%22%20height%3D%22100%22%20viewBox%3D%220%200%20100%20100%22%3E%3Cpath%20fill%3D%22%232D56FF%22%20fill-rule%3D%22evenodd%22%20d%3D%22M1%203H5L8%205.5L11%203H15L12%206.5V9.5L15%2013H11L8%2010.5L5%2013H1L4%209.5V6.5ZM5%206H7V10H5ZM9%206H11V10H9Z%22%20transform%3D%22scale%286.25%29%22%2F%3E%3C%2Fsvg%3E">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="hero-motion.css">
+<script src="hero-motion.js" defer></script>
 <script src="report-data.js" defer></script>
 <script src="replay-model.js" defer></script>
 <script src="app.js" defer></script>
@@ -84,6 +86,13 @@
       <p id="announcement" class="sr-only" role="status" aria-live="polite"></p>
     </div>
   </section>
+  <div class="wrap xetlo-motion" id="xetlo-motion" role="region" aria-label="Deposit integrity in motion">
+    <figure class="xetlo-motion-frame">
+      <img src="media/xetlo/static.webp" width="1088" height="640" loading="lazy" decoding="async" alt="One Stellar transaction, two operations. Hash-based simulated customer credit misses 0.93 USDC; operation-ID crediting records 103.48 USDC.">
+      <video width="1088" height="640" autoplay muted loop playsinline preload="none" poster="media/xetlo/poster.webp" aria-hidden="true"></video>
+    </figure>
+    <button class="button secondary xetlo-motion-control" type="button" hidden>Pause animation</button>
+  </div>
   <div class="wrap condition-grid">
     <div><strong id="statFixtures">12/12</strong><span>Reference fixtures pass</span></div>
     <div><strong id="statNegative">11/12</strong><span>Hash-only adapter passes</span></div>

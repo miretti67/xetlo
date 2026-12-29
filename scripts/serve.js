@@ -2,7 +2,7 @@
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path');
 const {fetchProof,replayProof}=require('../evidence');
 const root=path.resolve(__dirname,'../web');
-const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.svg':'image/svg+xml','.woff2':'font/woff2','.zip':'application/zip','.json':'application/json'};
+const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.svg':'image/svg+xml','.woff2':'font/woff2','.zip':'application/zip','.mp4':'video/mp4','.webm':'video/webm','.webp':'image/webp','.json':'application/json'};
 function makeServer(fetcher=fetch){
  return http.createServer(async(req,res)=>{
   const url=new URL(req.url,'http://localhost');
