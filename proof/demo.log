@@ -1,0 +1,33 @@
+
+> xetlo@0.4.1 demo
+> node check.js --demo
+
+Xetlo | Replaying the public USDC evidence locally (synthetic customers)
+716696d9565e3d993f35c90078128022ec1a97d406faf97a1d911f07df597011
+Adapter: reference / operation ID | Simulated journal entries
+PASS 09 Two operations / one hash [Protect]
+  expected [2 credits] Customer A 102.55 USDC@Circle (283661119359664129) / Customer A 0.93 USDC@Circle (283661119359664130) | total 103.48 USDC
+  actual   [2 credits] Customer A 102.55 USDC@Circle (283661119359664129) / Customer A 0.93 USDC@Circle (283661119359664130) | total 103.48 USDC
+1/1 passed, 0 failed
+
+Adapter: negative control / transaction hash | Simulated journal entries
+FAIL 09 Two operations / one hash [Protect]
+  expected [2 credits] Customer A 102.55 USDC@Circle (283661119359664129) / Customer A 0.93 USDC@Circle (283661119359664130) | total 103.48 USDC
+  actual   [1 credits] Customer A 102.55 USDC@Circle (283661119359664129) / duplicate (TX_HASH_ALREADY_CREDITED) | total 102.55 USDC
+  reasons  HASH_COLLISION_SKIPPED, MISSING_CREDIT, ENTRY_MISMATCH
+0/1 passed, 1 failed
+
+Xetlo | Verified testnet XLM payments; simulated ledger replay
+acddeff624bcca215984d2016b92eaeebb4d734d472fb3463a5222ad0ce63856
+Adapter: reference / operation ID | Simulated journal entries
+PASS 09 Two operations / one hash [Protect]
+  expected [2 credits] Customer A 102.55 XLM (27938268339269633) / Customer A 0.93 XLM (27938268339269634) | total 103.48 XLM
+  actual   [2 credits] Customer A 102.55 XLM (27938268339269633) / Customer A 0.93 XLM (27938268339269634) | total 103.48 XLM
+1/1 passed, 0 failed
+Adapter: negative control / transaction hash | Simulated journal entries
+FAIL 09 Two operations / one hash [Protect]
+  expected [2 credits] Customer A 102.55 XLM (27938268339269633) / Customer A 0.93 XLM (27938268339269634) | total 103.48 XLM
+  actual   [1 credits] Customer A 102.55 XLM (27938268339269633) / duplicate (TX_HASH_ALREADY_CREDITED) | total 102.55 XLM
+  reasons  HASH_COLLISION_SKIPPED, MISSING_CREDIT, ENTRY_MISMATCH
+0/1 passed, 1 failed
+Negative control detected: 0.93 USDC missing (expected failure); testnet replay matches. DEMO PASS

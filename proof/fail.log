@@ -1,0 +1,25 @@
+127.0.0.1 - - [29/Dec/2026 16:58:25] "OPTIONS /test/deposit-event HTTP/1.1" 204 -
+received {'run_id': 'f7f61a967d92adbb04405fe399301314', 'tx_hash': '30aed5beef4c578adf71daab4137b6865b08c4d47f0bcd3be5da569e7df7ba05', 'operation_id': '560726920945893', 'customer_ref': 'customer-42', 'amount': '102.55', 'asset_code': 'XLM', 'asset_issuer': None, 'memo': 'customer-42', 'network': 'testnet', 'synthetic': True}
+127.0.0.1 - - [29/Dec/2026 16:58:25] "POST /test/deposit-event HTTP/1.1" 204 -
+127.0.0.1 - - [29/Dec/2026 16:58:25] "OPTIONS /test/deposit-event HTTP/1.1" 204 -
+received {'run_id': 'f7f61a967d92adbb04405fe399301314', 'tx_hash': '30aed5beef4c578adf71daab4137b6865b08c4d47f0bcd3be5da569e7df7ba05', 'operation_id': '560726920945894', 'customer_ref': 'customer-42', 'amount': '0.93', 'asset_code': 'XLM', 'asset_issuer': None, 'memo': 'customer-42', 'network': 'testnet', 'synthetic': True}
+127.0.0.1 - - [29/Dec/2026 16:58:25] "POST /test/deposit-event HTTP/1.1" 204 -
+127.0.0.1 - - [29/Dec/2026 16:58:25] "GET /test/credits?run_id=f7f61a967d92adbb04405fe399301314 HTTP/1.1" 200 -
+response [{'run_id': 'f7f61a967d92adbb04405fe399301314', 'operation_id': '560726920945893', 'tx_hash': '30aed5beef4c578adf71daab4137b6865b08c4d47f0bcd3be5da569e7df7ba05', 'customer_ref': 'customer-42', 'amount': '0.01', 'asset_code': 'XLM'}, {'run_id': 'f7f61a967d92adbb04405fe399301314', 'operation_id': '560726920945894', 'tx_hash': '30aed5beef4c578adf71daab4137b6865b08c4d47f0bcd3be5da569e7df7ba05', 'customer_ref': 'customer-42', 'amount': '0.01', 'asset_code': 'XLM'}]
+127.0.0.1 - - [29/Dec/2026 16:59:40] "OPTIONS /test/deposit-event HTTP/1.1" 204 -
+received {'run_id': '370ff6cfa69e97b9103b83e95196611f', 'tx_hash': '2948082510d1b545c74e4cd6a09157381a91b5242ba5dd8829b7d64325b2acf5', 'operation_id': '7411118665973', 'customer_ref': 'customer-42', 'amount': '102.55', 'asset_code': 'XLM', 'asset_issuer': None, 'memo': 'customer-42', 'network': 'testnet', 'synthetic': True}
+127.0.0.1 - - [29/Dec/2026 16:59:40] "POST /test/deposit-event HTTP/1.1" 204 -
+127.0.0.1 - - [29/Dec/2026 16:59:40] "OPTIONS /test/deposit-event HTTP/1.1" 204 -
+received {'run_id': '370ff6cfa69e97b9103b83e95196611f', 'tx_hash': '2948082510d1b545c74e4cd6a09157381a91b5242ba5dd8829b7d64325b2acf5', 'operation_id': '7411118665974', 'customer_ref': 'customer-42', 'amount': '0.93', 'asset_code': 'XLM', 'asset_issuer': None, 'memo': 'customer-42', 'network': 'testnet', 'synthetic': True}
+127.0.0.1 - - [29/Dec/2026 16:59:40] "POST /test/deposit-event HTTP/1.1" 204 -
+127.0.0.1 - - [29/Dec/2026 16:59:40] "GET /test/credits?run_id=370ff6cfa69e97b9103b83e95196611f HTTP/1.1" 200 -
+response [{'run_id': '370ff6cfa69e97b9103b83e95196611f', 'operation_id': '7411118665973', 'tx_hash': '2948082510d1b545c74e4cd6a09157381a91b5242ba5dd8829b7d64325b2acf5', 'customer_ref': 'customer-42', 'amount': '0.01', 'asset_code': 'XLM'}, {'run_id': '370ff6cfa69e97b9103b83e95196611f', 'operation_id': '7411118665974', 'tx_hash': '2948082510d1b545c74e4cd6a09157381a91b5242ba5dd8829b7d64325b2acf5', 'customer_ref': 'customer-42', 'amount': '0.01', 'asset_code': 'XLM'}]
+127.0.0.1 - - [29/Dec/2026 17:00:22] "GET / HTTP/1.1" 400 -
+127.0.0.1 - - [29/Dec/2026 17:00:35] "OPTIONS /test/deposit-event HTTP/1.1" 204 -
+received {'run_id': '90786e3739eb87f5e85344a8b4e49e42', 'tx_hash': '8545b03d5a09893d763c472274362dc0f8f25338fb7571d4e483c9154af2b791', 'operation_id': '541538877651005', 'customer_ref': 'customer-42', 'amount': '102.55', 'asset_code': 'XLM', 'asset_issuer': None, 'memo': 'customer-42', 'network': 'testnet', 'synthetic': True}
+127.0.0.1 - - [29/Dec/2026 17:00:35] "POST /test/deposit-event HTTP/1.1" 204 -
+127.0.0.1 - - [29/Dec/2026 17:00:35] "OPTIONS /test/deposit-event HTTP/1.1" 204 -
+received {'run_id': '90786e3739eb87f5e85344a8b4e49e42', 'tx_hash': '8545b03d5a09893d763c472274362dc0f8f25338fb7571d4e483c9154af2b791', 'operation_id': '541538877651006', 'customer_ref': 'customer-42', 'amount': '0.93', 'asset_code': 'XLM', 'asset_issuer': None, 'memo': 'customer-42', 'network': 'testnet', 'synthetic': True}
+127.0.0.1 - - [29/Dec/2026 17:00:35] "POST /test/deposit-event HTTP/1.1" 204 -
+127.0.0.1 - - [29/Dec/2026 17:00:35] "GET /test/credits?run_id=90786e3739eb87f5e85344a8b4e49e42 HTTP/1.1" 200 -
+response [{'run_id': '90786e3739eb87f5e85344a8b4e49e42', 'operation_id': '541538877651005', 'tx_hash': '8545b03d5a09893d763c472274362dc0f8f25338fb7571d4e483c9154af2b791', 'customer_ref': 'customer-42', 'amount': '0.01', 'asset_code': 'XLM'}, {'run_id': '90786e3739eb87f5e85344a8b4e49e42', 'operation_id': '541538877651006', 'tx_hash': '8545b03d5a09893d763c472274362dc0f8f25338fb7571d4e483c9154af2b791', 'customer_ref': 'customer-42', 'amount': '0.01', 'asset_code': 'XLM'}]

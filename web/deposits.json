@@ -1,0 +1,64 @@
+{
+  "rpc": "https://soroban-testnet.stellar.org",
+  "contract": "CD5L6N2NLB5RR3AEXX4R3TKP6YUS4QRKCOOLKRIZ4KRSF3EIQIJCVRPO",
+  "customer": "GBYXME3QO3LEMFPRWRGPH7RELXA62YUFB3AO4ZBJ6DSRJM6TJYJYGWVJ",
+  "hashes": [
+    "aaf3704d1c99574dfce48236988d876a1dc55eddf5b7a918372788d3ad3d4ec0",
+    "b14458d46a0e8220eea507ef5005938a7df93f003261fab288a83a6fb6d885b7"
+  ],
+  "params": {
+    "startLedger": 6507256,
+    "endLedger": 6507258,
+    "filters": [
+      {
+        "type": "contract",
+        "contractIds": [
+          "CD5L6N2NLB5RR3AEXX4R3TKP6YUS4QRKCOOLKRIZ4KRSF3EIQIJCVRPO"
+        ]
+      }
+    ]
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": {
+      "events": [
+        {
+          "type": "contract",
+          "ledger": 6507256,
+          "ledgerClosedAt": "2026-12-29T15:59:01Z",
+          "contractId": "CD5L6N2NLB5RR3AEXX4R3TKP6YUS4QRKCOOLKRIZ4KRSF3EIQIJCVRPO",
+          "id": "0027948451706814464-0000000000",
+          "operationIndex": 0,
+          "transactionIndex": 28,
+          "txHash": "aaf3704d1c99574dfce48236988d876a1dc55eddf5b7a918372788d3ad3d4ec0",
+          "topic": [
+            "AAAADwAAAAdkZXBvc2l0AA==",
+            "AAAAEgAAAAAAAAAAcXYTcHbWRhXxtEzz/iRdwe1ihQ7A7mQp8OUUs9NOE4M="
+          ],
+          "value": "AAAAEAAAAAEAAAACAAAACgAAAAAAAAAAAAAAAAAAAH0AAAAKAAAAAAAAAAAAAAAAAAAAfQ=="
+        },
+        {
+          "type": "contract",
+          "ledger": 6507257,
+          "ledgerClosedAt": "2026-12-29T15:59:06Z",
+          "contractId": "CD5L6N2NLB5RR3AEXX4R3TKP6YUS4QRKCOOLKRIZ4KRSF3EIQIJCVRPO",
+          "id": "0027948456001781760-0000000000",
+          "operationIndex": 0,
+          "transactionIndex": 28,
+          "txHash": "b14458d46a0e8220eea507ef5005938a7df93f003261fab288a83a6fb6d885b7",
+          "topic": [
+            "AAAADwAAAAdkZXBvc2l0AA==",
+            "AAAAEgAAAAAAAAAAcXYTcHbWRhXxtEzz/iRdwe1ihQ7A7mQp8OUUs9NOE4M="
+          ],
+          "value": "AAAAEAAAAAEAAAACAAAACgAAAAAAAAAAAAAAAAAAAEsAAAAKAAAAAAAAAAAAAAAAAAAAyA=="
+        }
+      ],
+      "cursor": "0027948460296634367-4294967295",
+      "latestLedger": 6507257,
+      "oldestLedger": 6386298,
+      "latestLedgerCloseTime": "1798559946",
+      "oldestLedgerCloseTime": "1797955147"
+    }
+  }
+}

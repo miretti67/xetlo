@@ -1,13 +1,73 @@
-# Xetlo
+# Xetlo v0.4.1
 
-**One Stellar transaction. Two deposits. Did your app credit both?**
+[Live site](https://xetlo.elijah-isiom-7304.chatgpt.site/) · [GitHub repository](https://github.com/miretti67/xetlo) · [Reproduction guide](REVIEW.md) · [Download source](web/xetlo-source.zip)
 
-Test the right customer, the right amount and exactly-once delivery with a local, non-custodial deposit-credit test harness. The same Stellar transaction hash may identify more than one payment operation. Treating a transaction hash as a unique deposit can silently skip legitimate credits.
+**One Stellar transaction. Two payments. Did your app credit both?**
 
-**Live demo:** https://xetlo.elijah-isiom-7304.chatgpt.site/  
-**Repository:** https://github.com/miretti67/xetlo
+Xetlo checks whether each Stellar payment reaches the right customer exactly once and for the right amount. Two payment operations can share a transaction hash. Deduplicating by hash alone can silently drop the second credit.
 
-![Xetlo v0.2.0 desktop](screenshots/Xetlo-v0.2.0-desktop-light.jpg)
+## Soroban testnet
+
+Contract [`CD5L6N2NLB5RR3AEXX4R3TKP6YUS4QRKCOOLKRIZ4KRSF3EIQIJCVRPO`](https://stellar.expert/explorer/testnet/contract/CD5L6N2NLB5RR3AEXX4R3TKP6YUS4QRKCOOLKRIZ4KRSF3EIQIJCVRPO)
+
+Xetlo decoded two deposits of 125 and 75 demo units for one customer. The [RPC records](web/deposits.json) show the running balance reaching 200. No tokens moved.
+
+![Xetlo verifies both deposit events and balances on Stellar testnet](screenshots/deposits.png)
+
+## Independent HTTP handler
+
+The [Python and SQLite receiver](proof/independent.py) posted both synthetic payments correctly on port 4311. Xetlo flagged both amount mismatches when the faulty receiver on port 4312 posted 0.01 XLM per operation.
+
+![Passing check with the expected credits of 102.55 and 0.93 XLM](screenshots/PASS.png)
+
+![Failing check identifying two incorrect amounts](screenshots/FAIL.png)
+
+## Review the flow
+
+Start with `node scripts/serve.js` and visit http://127.0.0.1:4173/. The page opens on a real testnet transaction. The simulated hash-only handler skips 0.93 XLM. **Switch to operation ID** credits both operations for 103.48 XLM. **Try replay** toggles the rule. Evidence shows the payment records and simulated credit in separate panels.
+
+The bundled payments are recorded Horizon data. The working Horizon import and live Soroban preview make read-only queries. The deposit-handler test uses synthetic payments. The browser sample and localhost Node.js handler work today. A team's staging app must implement the proposed HTTP interface before Xetlo can check its reported credits.
+
+## Connect your app
+
+Run `node scripts/serve.js` and open http://127.0.0.1:4173/#connect. No install or keys needed. **Try the sample handler** runs an in-browser demo. Correct stores each operation once (PASS). Faulty deduplicates by transaction hash and skips 0.93 XLM (FAIL). Expand the inspector to see the two requests, the credits lookup and their responses.
+
+For a real HTTP round trip, start `node sample-handler.cjs` in a second terminal. Use `http://127.0.0.1:3000` and check the staging confirmation. The copyable Node.js example is generated from [sample-handler.cjs](sample-handler.cjs). It keeps disposable records in memory until stopped. The marked faulty alternative uses `tx_hash` as the key. Set XETLO_ORIGIN to your exact page origin if different. Use only disposable endpoints and synthetic data. Never enter production URLs, secrets or API keys. Remote URLs require HTTPS. Plain HTTP is limited to localhost and 127.0.0.1.
+
+### Proposed HTTP adapter interface
+
+1. The browser creates a fresh random run_id and tx_hash, then sends two separate JSON POSTs to `{base}/test/deposit-event`. They share the hash and customer. The second has a distinct operation_id and amount "0.93". The first body has this shape.
+
+```json
+{"run_id":"<random run>","tx_hash":"<64 hex characters>","operation_id":"<decimal ID>","customer_ref":"customer-42","amount":"102.55","asset_code":"XLM","asset_issuer":null,"memo":"customer-42","network":"testnet","synthetic":true}
+```
+
+2. Acknowledge each POST with a 2xx JSON or empty response after processing. Isolate writes and reads by run_id. Expose actual disposable credits via `GET {base}/test/credits?run_id={run_id}`. Return `{"run_id":"<same run>","credits":[...]}` or a bare array scoped to the run. Each row requires strings for operation_id, tx_hash, customer_ref, amount and asset_code. Keep decimal amounts and IDs as strings to avoid rounding.
+3. PASS requires exactly one matching native XLM credit per operation and no extras. Zero credits is a FAIL. A connection, schema or run mismatch yields “Could not verify”. Each step times out after 10 seconds. No polling or retry. If your service queues writes, wait for them before acknowledging. The result depends on what the endpoint reports. Independent staging integration remains unverified.
+
+Answer OPTIONS preflight with 204 and include these response headers on OPTIONS, POST and GET, including error responses. Replace the origin with the page's exact scheme, hostname and port.
+
+```http
+Access-Control-Allow-Origin: http://127.0.0.1:4173
+Access-Control-Allow-Methods: POST, GET, OPTIONS
+Access-Control-Allow-Headers: Content-Type
+```
+
+## Soroban event evidence preview
+
+The browser reads Stellar testnet RPC at https://soroban-testnet.stellar.org using getLatestLedger and getEvents. The preset is the testnet native XLM Stellar Asset Contract `CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC`. [Recorded RPC evidence](evidence/soroban-testnet.json) includes a transfer in ledger 6505420, transaction `7cff7912d03ef7f8b8f325f548b322f5297ccfd8287b886a93900dd447ebc571`, on 2026-12-29 at 13:26:01 UTC. The form queries live data. It never substitutes this snapshot.
+
+The example filters for four-topic transfers. Editing the contract clears that filter. Load more uses the RPC cursor in pages of ten within the original 100-ledger window. Empty results are valid. Retention, network issues and testnet resets can affect availability. Values are in raw contract units. Unknown SCVals stay as base64 XDR and the raw event is inspectable. This preview performs no invocation, signing or full contract tests. An event alone cannot demonstrate a customer credit.
+
+## Review and test
+
+Run `npm run build` and `npm test` from the extracted project with Node.js 22+. Tests use local mocks, snapshots and a disposable localhost handler. Live Horizon import and Soroban reads need network access. On managed networks, Node 24 may need `--use-env-proxy --use-system-ca` for online commands. Regenerate the web download with `python3 scripts/pack-source.py` after source changes.
+
+### Optional browser regression checks
+
+Start the site and Node sample in two terminals using the commands above. With Python Playwright and Chromium available, run `python3 scripts/browser-check.py`. Add `--live` to check both networks and load two pages of testnet events. Live checks need connectivity, the original transaction within Horizon history and recent transfers. Testnet resets may change those conditions. The regular Node suite has no package dependencies.
+
+If ports are occupied, run the site with `node scripts/serve.js --port 4174` and the sample with `XETLO_PORT=3001 XETLO_ORIGIN=http://127.0.0.1:4174 node sample-handler.cjs`. Pass `--port 4174 --sample-port 3001` to the browser check.
 
 ## Try it now
 
@@ -38,7 +98,7 @@ node scripts/build-web.js                # regenerate browser data / JSON report
 node scripts/verify-proofs.js            # optional live read-only proof verification
 ```
 
-The website can also be opened offline directly at `web/index.html`. Import requires the local Node server and a network connection. It uses only read-only Horizon GET requests. `npm run demo`, `npm test`, and `npm run dev` are aliases; no dependencies are required. Use Node.js 22+.
+The bundled replay, fixtures and in-browser sample work offline at `web/index.html`. Use the local Node server for the staging check and live lookups. The import uses read-only Horizon GET requests. `npm run demo`, `npm test`, and `npm run dev` are aliases; no dependencies are required. Use Node.js 22+.
 
 ## Verified on-chain evidence
 
@@ -113,17 +173,17 @@ module.exports = ({ ledger, pool, circle, customers, policy }) => {
 };
 ```
 
-This is a **contract sketch**, not an existing integration; implement `localTestHandler` with your own application and disposable storage. See executable [reference](adapters/reference.js) and [negative control](adapters/buggy.js). Use `node check.js --adapter ./my-adapter.js`. The journal performs no automatic deduplication so accidental duplicate credit writes are detectable. `ledger.hasCredit(operationId)` and `ledger.hasTransactionCredit(hash)` query actual recorded credits; the latter deliberately demonstrates the faulty deduplication rule. The runner controls the read checkpoint and rejects writes outside active delivery.
+This sketch shows the local journal interface. To use it, implement `localTestHandler` with your own application and disposable storage. See executable [reference](adapters/reference.js) and [negative control](adapters/buggy.js). Use `node check.js --adapter ./my-adapter.js`. The journal performs no automatic deduplication so accidental duplicate credit writes are detectable. `ledger.hasCredit(operationId)` and `ledger.hasTransactionCredit(hash)` query actual recorded credits; the latter deliberately demonstrates the faulty deduplication rule. The runner controls the read checkpoint and rejects writes outside active delivery.
 
 Valid decisions: `review`, `reject`, `duplicate`. Reason codes: `ISSUER_NOT_ALLOWED`, `NUMERIC_MEMO_POLICY`, `MISSING_REFERENCE`, `UNKNOWN_REFERENCE`, `UNSUPPORTED_OPERATION`, `OPERATION_ALREADY_CREDITED`, `TX_HASH_ALREADY_CREDITED`. Credits use `CREDIT_POSTED`. The verifier emits mismatch reasons such as `HASH_COLLISION_SKIPPED`, `MISSING_CREDIT`, `EXTRA_CREDIT`, `WRONG_CUSTOMER`, `WRONG_AMOUNT`, `WRONG_ASSET_OR_ISSUER`, `WRONG_OPERATION`, and `MISSING_JOURNAL_ENTRY`.
 
 Policy defaults: `{"numeric":"credit","missing":"review","unknown":"review","issuer":"reject","unsupported":"reject"}`. Run with `--policy test/policy.json` to change configured decisions.
 
-## Small import slice
+## Live transaction import via Horizon
 
 Open the local browser demo via `node scripts/serve.js`. Paste a 64-character hex transaction hash, select Testnet or Public (read-only), and fetch. The server checks successful transaction status, two standard payment operations, distinct operation IDs, common destination and same asset. Native XLM and the configured public-network Circle USDC issuer are supported. All other shapes are rejected. Preview verified public fields, then replay with synthetic customer routing. The imported example is labeled separately and does not change the regression fixtures.
 
-This is an off-chain **deposit-handler replay**, not an on-chain replay or signing service. No arbitrary Soroban invocation. No P3 network access is needed for the bundled examples.
+This is an off-chain **deposit-handler replay**, not an on-chain replay or signing service. No arbitrary Soroban invocation. No network access is needed for the bundled examples.
 
 ## Interface and reports
 
@@ -131,10 +191,10 @@ This is an off-chain **deposit-handler replay**, not an on-chain replay or signi
 - `web/report-data.js`: generated by the runner from journal evidence. The replay model refuses inconsistent passing reports.
 - `web/replay-model.js`: one model drives verdict, credits, missing total and operation states.
 - `evidence/reference-report.json` and `evidence/negative-report.json`: exact machine-readable reports.
-- `screenshots/`: four full-page local review captures (desktop light/dark, 390px light/dark).
+- `artifacts/screenshots/` contains current captures. The five views are hero, connect, evidence, coverage and local. Each has a desktop and mobile PNG for each theme.
 - `evidence/QA.md`: QA report and scope; adjacent text logs record test and CLI results.
 - `BUIDL.md`: drafted submission copy, not submitted.
-- `web/xetlo-source.zip`: source-only download for the local judge-facing webpage, excluding itself and full screenshots to avoid recursive archives. If you extract this smaller source-only download and want its own local download link, regenerate it with `python3 scripts/pack-source.py`; the CLI and replay work without it.
+- `web/xetlo-source.zip`: local source download with screenshots. The inner ZIP excludes itself. After extracting that download, run `python3 scripts/pack-source.py` to enable the download link again.
 
 ## Honest scope
 

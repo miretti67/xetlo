@@ -35,15 +35,19 @@ async function fetchProof(network,hash,fetcher=fetch){
  if(!Object.hasOwn(HOSTS,network)||typeof hash!=='string'||!HASH.test(hash))throw Error('Choose Testnet or Public and enter a 64-character hexadecimal transaction hash');
  hash=hash.toLowerCase();
  const host=HOSTS[network],get=async path=>{
-  const res=await fetcher(host+path,{signal:AbortSignal.timeout(12000),redirect:'error',headers:{accept:'application/json'}});
+  let res;
+  try {res=await fetcher(host+path,{signal:AbortSignal.timeout(12000),redirect:'error',headers:{accept:'application/json'}});}
+  catch(err){throw Error(err.name==='TimeoutError'?'Horizon lookup timed out. Retry the request.':'Horizon network request failed. Check connectivity and network selection.')}
   if(!res.ok)throw Error('Horizon HTTP '+res.status+(res.status===404?' — transaction not found on selected network':''));
-  return res.json();
+  try {return await res.json();}
+  catch(err){throw Error(err.name==='TimeoutError'?'Horizon lookup timed out. Retry the request.':'Horizon returned invalid JSON.')}
  };
  const [tx,page]=await Promise.all([get('/transactions/'+hash),get('/transactions/'+hash+'/operations?limit=3&order=asc')]);
- if(tx.hash!==hash||tx.successful!==true||tx.operation_count!==2)throw Error('A successful transaction with exactly two operations is required');
+ if(!tx||tx.hash!==hash||tx.successful!==true||tx.operation_count!==2)throw Error('A successful transaction with exactly two operations is required');
+ if(typeof tx.created_at!=='string'||!Number.isFinite(Date.parse(tx.created_at)))throw Error('Horizon returned an invalid transaction timestamp');
  const raw=page?._embedded?.records;
- if(!Array.isArray(raw))throw Error('Horizon returned no operations');
- const operations=raw.map(x=>({id:x.id,transaction_hash:x.transaction_hash,transaction_successful:x.transaction_successful,type:x.type,amount:x.amount,asset_type:x.asset_type,asset_code:x.asset_type==='native'?'XLM':x.asset_code,asset_issuer:x.asset_issuer??null,from:x.from,to:x.to,created_at:x.created_at}));
+ if(!Array.isArray(raw)||raw.some(op=>!op||typeof op!=='object'))throw Error('Horizon returned no operations');
+ const operations=raw.map(x=>({id:x.id,transaction_hash:x.transaction_hash,transaction_successful:x.transaction_successful,type:x.type,amount:x.amount,asset_type:x.asset_type,asset_code:x.asset_type==='native'?(x.asset_code??'XLM'):x.asset_code,asset_issuer:x.asset_issuer??null,from:x.from,to:x.to,created_at:x.created_at}));
  const proof={network,hash,successful:true,createdAt:tx.created_at,ledger:tx.ledger,source:operations[0]?.from,destination:operations[0]?.to,operations,horizon:host+'/transactions/'+hash+'/operations',explorer:'https://stellar.expert/explorer/'+network+'/tx/'+hash,verifiedAt:new Date().toISOString()};
  return validateProof(proof);
 }

@@ -1,0 +1,153 @@
+.tool-section { scroll-margin-top:-52px }
+.tool-section button:disabled { opacity:.65; cursor:wait }
+.tool-section h3 { font-size:1.15rem }
+.tool-line { display:flex; align-items:center; justify-content:space-between; gap:10px }
+.connect-grid {
+  display:grid; grid-template-columns:minmax(0, .8fr) minmax(0, 1.2fr);
+  grid-template-areas:"sample result" "stage result" "code code"; gap:20px 32px;
+  align-items:start;
+}
+.connect-grid > * { min-width:0 }
+.sample-controls { grid-area:sample; display:grid; gap:12px }
+#stagingForm { grid-area:stage; border-top:1px solid var(--line); padding-top:18px }
+#stagingForm button { width:100% }
+.tool-input {
+  display:block; width:100%; min-width:0; height:46px; margin:7px 0 10px;
+  font: .89rem ui-monospace,monospace; background:var(--bg); color:var(--text);
+  border:1px solid var(--line); border-radius:9px; padding:0 12px;
+}
+.check-line { display:flex; align-items:flex-start; gap:9px; font-size:.83rem; font-weight:700; margin:13px 0 }
+.check-line input { flex:none; width:17px; height:17px; margin:2px 0 0; accent-color:var(--cobalt) }
+.credit-panel {
+  grid-area:result; align-self:stretch; background:var(--bg); border:1px solid var(--line);
+  border-radius:16px; padding:22px; overflow-wrap:anywhere;
+}
+#checkStatus p { margin-top:8px; white-space:pre-wrap }
+#checkStatus .verdict { flex:none }
+#checkStatus .source { color:var(--accent-text); font-size:.79rem; font-weight:800 }
+#checkStatus .check-error { color:var(--negative); font-size:.92rem }
+.credit-table { width:100%; margin:14px 0; table-layout:fixed; border-collapse:collapse; text-align:left }
+.credit-table th { font-size:.83rem; color:var(--muted); padding-bottom:7px }
+.credit-table td { vertical-align:top; padding:13px 0; border-top:1px solid var(--line) }
+.credit-table :is(th,td):first-child { padding-right:10px }
+.credit-table :is(th,td):last-child { padding-left:12px; border-left:1px solid var(--line) }
+.credit-table strong { display:block; font-size:1.25rem; letter-spacing:-.03em }
+.credit-table code { font-size:.77rem; display:block; margin-top:3px; color:var(--muted) }
+.credit-table .missing { color:var(--negative); font-size:.95rem }
+.credit-table div + div { margin-top:12px }
+.tool-details { border-top:1px solid var(--line); min-width:0; overflow-wrap:anywhere }
+.tool-details summary { cursor:pointer; color:var(--accent-text); padding:15px 0 2px; font-weight:750; font-size:.86rem }
+.tool-details[open] summary { margin-bottom:12px }
+.tool-details pre { font-size:.8rem; white-space:pre-wrap; overflow-wrap:anywhere; margin:8px 0 }
+.tool-details h4 { margin-top:14px }
+#nodeExample { grid-area:code }
+#nodeExample .terminal { margin:14px 0 }
+.example-link { color:var(--accent-text); background:none; border:none; padding:0; font-weight:800; text-decoration:underline; text-underline-offset:3px }
+#eventForm .button { flex:none; min-height:46px }
+#eventForm .tool-line { margin-top:7px }
+#contract { margin:0 }
+#rpcMessage:not(:empty) { margin-top:16px; font-weight:750; overflow-wrap:anywhere }
+.event-row { border-top:1px solid var(--line); margin-top:18px; padding-top:18px }
+.event-row .evidence-grid { margin-top:12px; grid-template-columns:1fr 1.15fr .72fr }
+.event-row .tool-details { border:none }
+.event-row code { font-size:.78rem }
+.event-row code + span { display:block; margin-top:8px }
+#moreEvents { margin-top:20px }
+@media(max-width:900px) {
+  .nav-links { gap:12px; font-size:.8rem }
+  .nav { gap:12px }
+  .connect-grid { gap:16px; grid-template-columns:minmax(0, .93fr) minmax(0, 1.07fr) }
+  .credit-panel { padding:14px }
+}
+@media(max-width:760px) {
+  .tool-section { scroll-margin-top:-40px }
+  .nav { gap:6px }
+  .connect-grid { grid-template-areas:"sample" "result" "stage" "code"; grid-template-columns:minmax(0,1fr) }
+  .tool-input { font-size:1rem }
+  .sample-controls { gap:9px }
+  .tool-section h3 { font-size:1.05rem }
+  .credit-table { margin:12px 0 4px }
+  .credit-table td { padding:10px 0 }
+  .credit-table strong { font-size:1rem }
+  .credit-table code { font-size:.69rem }
+  #eventForm .tool-line { display:grid; grid-template-columns:minmax(0,1fr) }
+  #stagingForm { border:none; padding:0 }
+}
+@media(max-width:470px) {
+  .theme #themeLabel { display:none }
+  .theme { min-width:44px }
+}
+@media(max-width:360px) {
+  .nav-actions .nav-cta { padding-inline:7px; font-size:.8rem }
+  .nav-actions { gap:4px }
+  .sample-controls .tool-line { flex-wrap:wrap }
+  .credit-panel { padding:10px }
+}
+
+/* The replay and the evidence below share one selected transaction. */
+#navMenu { display:none }
+.nav-links a,.evidence-tools a,.connect a { display:inline-flex; align-items:center; min-height:44px }
+.nav-links { gap:clamp(16px, 2.2vw, 28px) }
+.credit-evidence {
+  margin-top:16px; border:1px solid var(--line); border-radius:var(--radius); background:var(--selected);
+  display:flex; align-items:center; justify-content:space-between; gap:20px; padding:24px;
+}
+.credit-evidence .eyebrow { margin-bottom:7px }
+.credit-evidence .button { flex:none }
+.credit-evidence h3 { font-size:1.36rem; overflow-wrap:anywhere }
+#creditEvidence { margin-top:7px }
+.evidence-tools { display:flex; gap:6px 22px; flex-wrap:wrap; margin-top:10px }
+.evidence-tools a { color:var(--accent-text); font-size:.88rem; font-weight:750; text-decoration:underline; text-underline-offset:4px }
+:is(#import,#soroban) .section-heading h2 { font-size:clamp(1.6rem,2.7vw,2.1rem) }
+:is(#import,#soroban) { padding-top:42px; scroll-margin-top:-22px }
+:is(#coverage,#evidence,#local) { scroll-margin-top:-52px }
+#navMenu, .theme, .nav-cta { flex-shrink:0 }
+#stagingForm .tag { white-space:normal }
+#checkStatus .check-error { font-weight:800 }
+#trace summary, #nodeExample summary, .event-row summary, #useNative, .loader-demo summary, .terminal-copy, .segmented button { min-height:44px }
+.check-line { cursor:pointer; align-items:center; min-height:44px; margin:6px 0 }
+.check-line input { margin:0 }
+#checkStatus .source, .credit-table td, .entry-row, .entry-list, .case-group, .case-btn span, .operation strong, .big-amount strong, .import-preview>div { min-width:0; overflow-wrap:anywhere }
+#comparison .credit-table code { color:var(--text) }
+.credit-table .mismatch { color:var(--negative) }
+.credit-table .operation-ref { color:var(--muted); font-size:.72rem }
+.operation { grid-template-columns:minmax(0,1fr) minmax(0,1fr) }
+#nodeExample .terminal-head { flex-wrap:wrap; gap:8px }
+.tool-section .tool-line { min-width:0 }
+#handlerCode { tab-size:2 }
+@media(max-width:950px) {
+  .nav { position:relative; gap:10px }
+  .nav-links { display:none }
+  #navMenu { display:inline-flex; margin-left:auto; padding:0; width:44px }
+  #navMenu[aria-expanded=true] + .nav-links {
+    display:grid; gap:0; position:absolute; top:100%; right:0; background:var(--paper); color:var(--text);
+    border:1px solid var(--line); border-radius:14px; padding:8px; width:min(100%,290px); box-shadow:var(--shadow); font-size:.95rem;
+  }
+  .nav-links a { padding:0 12px }
+  .nav-links a:hover { background:var(--selected); border-radius:8px }
+}
+@media(max-width:760px) {
+  :is(#coverage,#evidence,#local) { scroll-margin-top:-40px }
+  .nav { gap:6px }
+  .credit-evidence { display:grid; grid-template-columns:minmax(0,1fr); gap:14px; padding:16px; border-radius:18px }
+  .evidence-tools { gap:0 16px }
+  .evidence-tools a { font-size:.8rem }
+  .check-line { margin:10px 0 }
+  .import-form input { font-size:1rem }
+  .credit-table .operation-ref { font-size:.68rem }
+  #stagingForm .tag { margin-bottom:4px }
+  .replay .segmented button { overflow-wrap:anywhere }
+  .evidence-heading .tag { white-space:normal }
+}
+@media(max-width:370px) {
+  .brand img { height:29px }
+  .nav, .nav-actions { gap:4px }
+  .nav-actions .nav-cta { padding:0 8px }
+  .nav { width:calc(100% - 20px) }
+  .replay-top { flex-wrap:wrap }
+}
+#deposits {padding: 24px; margin-bottom:28px; background:var(--bg); border:1px solid var(--line); border-radius:var(--radius); overflow-wrap:anywhere;scroll-margin-top:100px}
+#deposits a {color:var(--accent-text);text-decoration:underline}
+#receipt section {padding:14px 0;border-top:1px solid var(--line)}
+#receipt code {display:block;font-size:14px;margin:6px 0}
+#depositStatus {font-weight:700}

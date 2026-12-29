@@ -1,0 +1,65 @@
+4311 Staging endpoint · http://127.0.0.1:4311
+PASS
+
+Both operations credited exactly once to the right customer for the right amounts.
+
+Expected	Actual
+
+102.55 XLM
+customer-42
+Op 406069949136639
+	
+102.55 XLM
+customer-42
+Op 406069949136639
+
+
+0.93 XLM
+customer-42
+Op 406069949136640
+	
+0.93 XLM
+customer-42
+Op 406069949136640
+Inspect requests and responses
+4312 Staging endpoint · http://127.0.0.1:4312
+FAIL
+
+Operation 1 has the wrong amount. Operation 2 has the wrong amount.
+
+Expected	Actual
+
+102.55 XLM
+customer-42
+Op 541538877651005
+	
+0.01 XLM
+customer-42
+Op 541538877651005
+
+
+0.93 XLM
+customer-42
+Op 541538877651006
+	
+0.01 XLM
+customer-42
+Op 541538877651006
+Inspect requests and responses
+Xetlo · Stellar testnet
+
+Deposit history for one customer
+
+Demo units only. Each event reports the balance after crediting the deposit.
+
+RPC https://soroban-testnet.stellar.org
+Contract CD5L6N2NLB5RR3AEXX4R3TKP6YUS4QRKCOOLKRIZ4KRSF3EIQIJCVRPO
+Customer GBYXME3QO3LEMFPRWRGPH7RELXA62YUFB3AO4ZBJ6DSRJM6TJYJYGWVJ
+deposit +125 · Balance 125 · Ledger 6507256
+Tx aaf3704d1c99574dfce48236988d876a1dc55eddf5b7a918372788d3ad3d4ec0
+deposit +75 · Balance 200 · Ledger 6507257
+Tx b14458d46a0e8220eea507ef5005938a7df93f003261fab288a83a6fb6d885b7
+
+Live RPC · Both deposits verified at ledger 6507274
+
+Verify both via RPC · Raw RPC record

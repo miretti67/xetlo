@@ -1,12 +1,12 @@
-# Xetlo
+# Xetlo v0.4.0 · Review draft
 
 ## Tagline
 
-One Stellar transaction. Two deposits. Did your app credit both?
+One Stellar transaction. Two payments. Did your app credit both?
 
 ## Short description
 
-Xetlo is a local deposit-credit integrity test harness for any business that receives Stellar payments. It tests whether a deposit handler credits the right customer, the right amount, exactly once. Stellar confirms payment operations; Xetlo checks what the application actually records in a disposable local ledger.
+Xetlo is the payment-integrity testing layer between Stellar payments and customer balances. It tests whether a deposit handler credits the right customer, the right amount, exactly once. Stellar confirms payment operations; Xetlo checks what the application actually records in a disposable local ledger.
 
 ## Problem
 
@@ -28,6 +28,6 @@ Extract the source with Node.js 22+ and run `node check.js --demo`. Run `node ch
 
 ## Scope and next steps
 
-The local MVP includes simulated customer crediting, a journal-based verifier, testnet evidence, and an interactive replay. Bring-your-own-handler integration requires implementing a local adapter against actual disposable application records; independent team integration is not proven. It is not a hosted service or a production guarantee. Next: validate the adapter contract with independent engineering teams, persistent stores, concurrent delivery, and crash recovery.
+The testnet evidence comes from real operations. The Horizon import and Soroban event preview read live records. The preview does not invoke or test contracts. The browser and localhost handlers demonstrate the proposed HTTP adapter interface using synthetic credits. Teams can implement this protocol on disposable staging or use a local journal adapter. Independent staging integration remains unverified. It is not a hosted service or a production guarantee. Next: validate the adapter contract with independent engineering teams, persistent stores, concurrent delivery, and crash recovery.
 
 **Submission status:** draft only. Repository URL, public demo URL, and screenshots require owner review before submission.

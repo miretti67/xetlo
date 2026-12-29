@@ -1,0 +1,6 @@
+Replay, evidence, anchors and 24 coverage selections passed
+Three clipboard actions and the source download passed
+Sample PASS/FAIL, inspector, URL, consent, localhost HTTP, CORS and status checks passed
+Non-JSON, invalid schema, mismatched run and zero-credit UI passed
+RPC empty, retention and server error UI passed
+Mobile menu, keyboard, theme and layout checks passed at 14 widths

@@ -8,6 +8,18 @@ function makeServer(fetcher=fetch){
   const url=new URL(req.url,'http://localhost');
   res.setHeader('X-Content-Type-Options','nosniff');
   if(req.method!=='GET'&&req.method!=='HEAD'){res.writeHead(405);return res.end('Method not allowed');}
+  if(url.pathname==='/api/deposits'){
+   res.setHeader('Cache-Control','no-store');
+   res.setHeader('Content-Type','application/json');
+   try {
+    const {params}=JSON.parse(fs.readFileSync(path.join(root,'deposits.json'),'utf8'));
+    const result=await require('../web/soroban').rpc(fetcher,'getEvents',params);
+    return res.end(JSON.stringify(result));
+   } catch(error) {
+    res.statusCode=502;
+    return res.end(JSON.stringify({error:error.message}));
+   }
+  }
   if(url.pathname==='/api/import'){
    res.setHeader('Cache-Control','no-store');res.setHeader('Content-Type','application/json');
    try{

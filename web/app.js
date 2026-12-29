@@ -31,7 +31,7 @@
  function renderReplay(){
   let m;
   try{m=replay.model(current(),mode);}
-  catch(error){$('verdict').className='verdict fail';$('verdict').textContent='Unavailable';for(const id of ['actualTotal','currency','expectedTotal','missingTotal','creditCount'])$(id).textContent='—';$('operationRows').replaceChildren();$('resultNote').textContent='Inconsistent journal data. Rebuild the report before evaluation.';return;}
+  catch(error){$('simTitle').textContent='Replay unavailable';$('creditEvidence').textContent='Rebuild the report.';$('verdict').className='verdict fail';$('verdict').textContent='Unavailable';for(const id of ['actualTotal','currency','expectedTotal','missingTotal','creditCount'])$(id).textContent='—';$('operationRows').replaceChildren();$('resultNote').textContent='Inconsistent journal data. Rebuild the report before evaluation.';return;}
   const {proof,origin}=current();
   [...$('proofChoices').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===exampleIndex)));
   modeButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
@@ -54,6 +54,8 @@
   $('operationRows').replaceChildren(...rows);
   const text=m.passed?'Both distinct operations posted exactly once.':'The hash-only adapter skipped the second payment because the transaction hash was already credited.';
   $('resultNote').replaceChildren(el('span',text),document.createElement('br'),el('code',m.passed?'CREDIT_POSTED':m.reasons[0]||'ENTRY_MISMATCH'));
+  $('simTitle').textContent='Customer A · '+m.actual+' '+m.asset+' credited';
+  $('creditEvidence').textContent=(m.passed?'Operation ID':'Transaction hash')+' · '+m.count+' of '+m.operations.length+' credits. '+text;
   $('announcement').textContent=(m.passed?'Passed: ':'Failed: ')+m.actual+' '+m.asset+' recorded. '+m.missing+' '+m.asset+' missing. '+text;
  }
  function renderEvidence(){
@@ -70,12 +72,25 @@
   $('evidenceOperations').replaceChildren(...proof.operations.map(op=>{
    const r=el('div',undefined,'evidence-op');r.append(el('code',op.id),el('b',op.amount.replace(/(\.\d{2})0+$/,'$1')+' '+op.asset_code));return r;
   }));
-  $('evidenceScope').textContent=(origin==='imported'?'Imported read-only data; replay maps its operation IDs and amounts to synthetic Customer A.':proof.network==='testnet'?'Project-created testnet payment evidence; both payments used free testnet XLM. The replay maps the public operations to a synthetic customer.':'Existing public transaction retrieved read-only. Parties and memo are replaced only in the local replay. No claim about actual recipient accounting.');
+  $('evidenceScope').textContent=(origin==='imported'?'These payment records were imported directly from Horizon.':proof.network==='testnet'?'Both payments used free testnet XLM. Horizon records the operations on Stellar.':'Existing public transaction retrieved read-only. Parties and memo are replaced only in the local replay. No claim about actual recipient accounting.');
  }
  function activateReplay(nextMode){mode=nextMode;renderReplay();}
  modeButtons.forEach(b=>b.addEventListener('click',()=>activateReplay(b.dataset.mode)));
  function scrollReplay(){const r=$('replay');r.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});r.focus({preventScroll:true});}
  $('heroStart').addEventListener('click',()=>{activateReplay('operation');scrollReplay()});
+ document.querySelectorAll('[data-try]').forEach(button=>button.addEventListener('click',()=>{
+  activateReplay(mode==='hash'?'operation':'hash');
+  scrollReplay();
+ }));
+ const navMenu=$('navMenu'), links=$('navLinks');
+ const setMenu=open=>navMenu.setAttribute('aria-expanded',String(open));
+ navMenu.addEventListener('click',()=>setMenu(navMenu.getAttribute('aria-expanded')!=='true'));
+ links.addEventListener('click',()=>setMenu(false));
+ document.addEventListener('click',event=>{if(!navMenu.contains(event.target))setMenu(false)});
+ document.addEventListener('focusin',event=>{if(!links.contains(event.target)&&event.target!==navMenu)setMenu(false)});
+ document.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&navMenu.getAttribute('aria-expanded')==='true'){setMenu(false);navMenu.focus()}
+ });
  const motion=matchMedia('(prefers-reduced-motion: reduce)');
  function stopLoader(){const p=$('loaderPreview');p.classList.remove('is-playing');p.setAttribute('aria-pressed','false');$('loaderLabel').textContent='Start preview'}
  $('loaderPreview').addEventListener('click',()=>{if(motion.matches){stopLoader();$('loaderLabel').textContent='Motion disabled by system preference';return;}const on=$('loaderPreview').classList.toggle('is-playing');$('loaderPreview').setAttribute('aria-pressed',String(on));$('loaderLabel').textContent=on?'Checking deposits… (preview)':'Start preview';});
@@ -137,10 +152,23 @@
  $('statNegative').textContent=data.negative.passed+'/'+data.negative.total;
  $('refCount').textContent=data.reference.passed+'/'+data.reference.total;
  $('badCount').textContent=data.negative.passed+'/'+data.negative.total;
+ function clearImport(){
+  imported=null;
+  $('importPreview').hidden=true;
+  $('importDetails').replaceChildren();
+  $('importMessage').textContent='Choose the transaction’s network and enter its 64-character hash.';
+ }
+ $('importHash').addEventListener('input',clearImport);
+ $('importNetwork').addEventListener('change',clearImport);
  $('importForm').addEventListener('submit',async event=>{
   event.preventDefault();
+  clearImport();
+  if(!/^[a-fA-F0-9]{64}$/.test($('importHash').value.trim())){
+   $('importMessage').textContent='Invalid hash. Enter exactly 64 hexadecimal characters.';
+   $('importHash').focus();return;
+  }
   if(location.protocol==='file:'){$('importMessage').textContent='Start node scripts/serve.js, then open the local URL to import.';return;}
-  imported=null;$('importPreview').hidden=true;
+  $('importHash').disabled=$('importNetwork').disabled=true;
   const submit=$('importFetch');submit.disabled=true;submit.textContent='Fetching…';$('importMessage').textContent='Fetching public operation data via Horizon…';
   try{
    const params=new URLSearchParams({network:$('importNetwork').value,hash:$('importHash').value.trim()});
@@ -152,13 +180,13 @@
    imported=body.example;
    const p=imported.proof;
    $('importDetails').replaceChildren(el('strong','Two '+p.operations[0].asset_code+' payments found'),el('code',p.hash),...p.operations.map(op=>el('code',op.id+' · '+op.amount+' '+op.asset_code)));
-   $('importMessage').textContent='Preview ready. Imported public records; customer credit will be simulated using the local journal.';
+   $('importMessage').textContent='Horizon records loaded. The replay will simulate customer credits in the local journal.';
    $('importPreview').hidden=false;
   }catch(error){$('importMessage').textContent=error.message??'Horizon import failed.'}
-  finally{submit.disabled=false;submit.textContent='Fetch operations';}
+  finally{$('importHash').disabled=$('importNetwork').disabled=false;submit.disabled=false;submit.textContent='Fetch operations';}
  });
  $('importReplay').addEventListener('click',()=>{
-  if(!imported)return;
+  if(!imported || imported.proof.hash!==$('importHash').value.trim().toLowerCase() || imported.proof.network!==$('importNetwork').value){clearImport();return;}
   const i=examples.findIndex(x=>x.origin==='imported');
   if(i>=0){examples[i]=imported;exampleIndex=i}else{examples.push(imported);exampleIndex=examples.length-1}
   mode='hash';groupButtons();renderReplay();renderEvidence();scrollReplay();
