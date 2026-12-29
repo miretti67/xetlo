@@ -2,5 +2,12 @@ Replay, evidence, anchors and 24 coverage selections passed
 Three clipboard actions and the source download passed
 Sample PASS/FAIL, inspector, URL, consent, localhost HTTP, CORS and status checks passed
 Non-JSON, invalid schema, mismatched run and zero-credit UI passed
+Testnet RPC 10 matching events shown · Ledgers 6507841–6507940
+First event 35cc656b6691e22b1bdc27e8f6dc8a641a1d6ec6fd68c9b445e61df1ce56e0e3
+Live import, wrong network and two Soroban pages passed
 RPC empty, retention and server error UI passed
 Mobile menu, keyboard, theme and layout checks passed at 14 widths
+PASS: 3 sample modes and 4 inspector entries
+Browser direct: Live RPC · Both counter events match the saved receipt.
+PASS: static origin, local-only import, simulated live match then retention failure
+Local Node: Live RPC · Both counter events match the saved receipt.

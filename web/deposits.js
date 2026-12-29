@@ -23,9 +23,27 @@
       return {...e, amount, balance};
     });
   }
-  if (typeof window === 'undefined') { module.exports = verify; return; }
+  async function checkLive(record, local, fetcher) {
+    let result;
+    if (local) {
+      const response = await fetcher('/api/deposits', {cache:'no-store', signal:AbortSignal.timeout(18000)});
+      if (!response.headers.get('content-type')?.includes('application/json'))
+        throw Error('Local RPC route unavailable. Start node scripts/serve.js.');
+      result = await response.json();
+      if (!response.ok) throw Error(result.error || 'Local RPC request failed.');
+    } else {
+      result = await api.rpc(fetcher, 'getEvents', record.params);
+    }
+    if (!Array.isArray(result?.events) || result.events.length !== 2)
+      throw Error('Both events were not returned. History may have expired or testnet may have reset.');
+    verify(record, result.events);
+    return result.events;
+  }
+  if (typeof window === 'undefined') { module.exports = Object.assign(verify, {checkLive}); return; }
+  const local = ['localhost','127.0.0.1','[::1]'].includes(location.hostname);
   const status = document.querySelector('#depositStatus');
   const button = document.querySelector('#refreshDeposits');
+  button.textContent = local ? 'Check live RPC via local Node server' : 'Check live testnet RPC in browser';
   const receipt = document.querySelector('#receipt');
   function add(parent,tag,text,path) {
     const el = document.createElement(tag);
@@ -54,13 +72,13 @@
       button.disabled = true;
       status.textContent = 'Checking Stellar testnet…';
       try {
-        const response = await fetch('/api/deposits',{cache:'no-store'});
-        const result = await response.json();
-        if (!response.ok) throw Error(result.error);
-        render(record,result.events);
-        status.textContent = 'Live RPC · Both deposits verified at ledger '+result.latestLedger;
+        const events = await checkLive(record, local, fetch);
+        render(record, events);
+        status.textContent = 'Live RPC · Both counter events match the saved receipt.';
       } catch (err) {
-        status.textContent = 'Showing saved values · Verification failed. '+err.message;
+        render(record, record.response.result.events);
+        status.textContent = 'Saved snapshot only · Live check unsuccessful. ' +
+          (err.message.includes('<') ? 'Unexpected RPC response.' : err.message);
       } finally { button.disabled = false; }
     };
   }).catch(err=>{status.textContent='Snapshot unavailable. '+err.message;});

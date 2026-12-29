@@ -1,3 +1,4 @@
+import sys
 from playwright.sync_api import sync_playwright, expect
 import shutil
 from pathlib import Path
@@ -12,9 +13,11 @@ with sync_playwright() as pw:
         p.check('#stagingConsent')
         p.click('#sendStaging')
         expect(p.locator('#checkStatus .verdict')).to_have_text(result)
+        expect(p.locator('.delivery-summary')).to_contain_text('3 deliveries · 2 credits')
+        assert p.locator('#payloads h4').count()==4
         print(port,p.inner_text('#creditPanel'))
         p.locator('#connect').screenshot(path=f'proof/{result}.png')
-    if Path('web/deposits.json').exists():
+    if '--live' in sys.argv:
         p.click('#refreshDeposits')
         expect(p.locator('#depositStatus')).to_contain_text('Live RPC',timeout=20000)
         print(p.inner_text('#deposits'))

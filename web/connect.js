@@ -77,6 +77,7 @@
     for (const c of actual) {
       if (!expected.some(op => op.operation_id === c.operation_id)) issues.push('Extra credit for operation ' + c.operation_id + '.');
     }
+    if (actual.length !== expected.length) issues.push('Expected ' + expected.length + ' credits, received ' + actual.length + '.');
     return { pass: issues.length === 0, issues };
   }
 
@@ -88,7 +89,7 @@
         const { run_id, tx_hash, operation_id, customer_ref, amount, asset_code } = JSON.parse(body);
         if (!runs.has(run_id)) runs.set(run_id, new Map());
         const ledger = runs.get(run_id);
-        const key = mode === 'faulty' ? tx_hash : operation_id;
+        const key = mode === 'blind' ? ledger.size : mode === 'faulty' ? tx_hash : operation_id;
         if (!ledger.has(key)) ledger.set(key, { operation_id, tx_hash, customer_ref, amount, asset_code });
         return Response.json({ received: true });
       }
@@ -139,7 +140,7 @@
     const trace = [];
     let expected, step = 'Endpoint';
     try {
-      if (sample === 'correct' || sample === 'faulty') {
+      if (['correct', 'faulty', 'blind'].includes(sample)) {
         base = 'https://sample.invalid';
         fetcher = sampleHandler(sample);
       } else {
@@ -152,12 +153,14 @@
       async function send(label, method, path, body) {
         step = label;
         onStep(step);
-        const entry = { method, url: base + path, body };
+        const entry = { label, method, url: base + path, body };
         trace.push(entry);
         return request(fetcher, entry, timeout, origin);
       }
       await send('POST operation 1', 'POST', '/test/deposit-event', expected[0]);
       await send('POST operation 2', 'POST', '/test/deposit-event', expected[1]);
+      // Reuse the original event. A delivery is not a third expected credit.
+      await send('POST retry operation 1', 'POST', '/test/deposit-event', expected[0]);
       const payload = await send('GET credits', 'GET', '/test/credits?run_id=' + id);
       const actual = normalizeCredits(payload, id);
       return { expected, actual, trace, ...verdict(expected, actual) };

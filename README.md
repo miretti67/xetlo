@@ -1,26 +1,22 @@
-# Xetlo v0.4.1
+# Xetlo v0.4.2
 
-[Live site](https://xetlo.vercel.app/) - [Fallback site](https://xetlo.elijah-isiom-7304.chatgpt.site/) · [GitHub repository](https://github.com/miretti67/xetlo) · [Reproduction guide](REVIEW.md) · [Download source](web/xetlo-source.zip)
+## Judges start here · 60 seconds
+
+[Published demo](https://xetlo.elijah-isiom-7304.chatgpt.site/) · [Repository](https://github.com/miretti67/xetlo) · [Testnet transaction](https://stellar.expert/explorer/testnet/tx/acddeff624bcca215984d2016b92eaeebb4d734d472fb3463a5222ad0ce63856)
+
+Use the supplied local build for v0.4.2. The public links may show an earlier revision. With Node.js 22+ run `node scripts/serve.js` and open http://127.0.0.1:4173/.
+
+1. **0–15 seconds** — Replay the [recorded payments](evidence/testnet.json). A hash-only rule skips 0.93 XLM. Switch to operation ID to see 102.55 + 0.93 = 103.48 XLM. Customer credits are simulated.
+2. **15–40 seconds** — Open Connect. Run Correct, Faulty and Blind. Inspect three synthetic deliveries (1, 2, 1) and one credits lookup. The expected two rows stay fixed.
+3. **40–60 seconds** — Compare the independent [SQLite pass](proof/PASS.png) and [amount failure](proof/FAIL.png). Run `node check.js --demo` for the offline comparison and `node --test` for the suite.
 
 **One Stellar transaction. Two payments. Did your app credit both?**
 
-Xetlo checks whether each Stellar payment reaches the right customer exactly once and for the right amount. Two payment operations can share a transaction hash. Deduplicating by hash alone can silently drop the second credit.
+Xetlo is the payment-integrity testing layer between Stellar payments and customer balances. It checks whether the right customer gets the right amount exactly once. The same Stellar transaction hash may identify more than one payment operation. Treating a transaction hash as a unique deposit can silently skip legitimate credits.
 
-## Soroban testnet
+[Review and reproduction guide](REVIEW.md)
 
-Contract [`CD5L6N2NLB5RR3AEXX4R3TKP6YUS4QRKCOOLKRIZ4KRSF3EIQIJCVRPO`](https://stellar.expert/explorer/testnet/contract/CD5L6N2NLB5RR3AEXX4R3TKP6YUS4QRKCOOLKRIZ4KRSF3EIQIJCVRPO)
-
-Xetlo decoded two deposits of 125 and 75 demo units for one customer. The [RPC records](web/deposits.json) show the running balance reaching 200. No tokens moved.
-
-![Xetlo verifies both deposit events and balances on Stellar testnet](screenshots/deposits.png)
-
-## Independent HTTP handler
-
-The [Python and SQLite receiver](proof/independent.py) posted both synthetic payments correctly on port 4311. Xetlo flagged both amount mismatches when the faulty receiver on port 4312 posted 0.01 XLM per operation.
-
-![Passing check with the expected credits of 102.55 and 0.93 XLM](screenshots/PASS.png)
-
-![Failing check identifying two incorrect amounts](screenshots/FAIL.png)
+![Xetlo v0.4.2 sample verdict](artifacts/screenshots/connect-desktop-light.png)
 
 ## Review the flow
 
@@ -30,20 +26,20 @@ The bundled payments are recorded Horizon data. The working Horizon import and l
 
 ## Connect your app
 
-Run `node scripts/serve.js` and open http://127.0.0.1:4173/#connect. No install or keys needed. **Try the sample handler** runs an in-browser demo. Correct stores each operation once (PASS). Faulty deduplicates by transaction hash and skips 0.93 XLM (FAIL). Expand the inspector to see the two requests, the credits lookup and their responses.
+Run `node scripts/serve.js` and open http://127.0.0.1:4173/#connect. No install or keys needed. **Try the sample handler** runs an in-browser demo. Correct stores each operation once (PASS). Faulty deduplicates by transaction hash and skips 0.93 XLM (FAIL). Blind appends all deliveries and duplicates operation 1 (FAIL). Expand the inspector to see three POSTs and one GET with their responses.
 
 For a real HTTP round trip, start `node sample-handler.cjs` in a second terminal. Use `http://127.0.0.1:3000` and check the staging confirmation. The copyable Node.js example is generated from [sample-handler.cjs](sample-handler.cjs). It keeps disposable records in memory until stopped. The marked faulty alternative uses `tx_hash` as the key. Set XETLO_ORIGIN to your exact page origin if different. Use only disposable endpoints and synthetic data. Never enter production URLs, secrets or API keys. Remote URLs require HTTPS. Plain HTTP is limited to localhost and 127.0.0.1.
 
 ### Proposed HTTP adapter interface
 
-1. The browser creates a fresh random run_id and tx_hash, then sends two separate JSON POSTs to `{base}/test/deposit-event`. They share the hash and customer. The second has a distinct operation_id and amount "0.93". The first body has this shape.
+1. The browser creates a fresh random run_id and tx_hash, then sends three sequential JSON POSTs to `{base}/test/deposit-event`. They share the hash and customer. The second has a distinct operation_id and amount "0.93". The third repeats the first byte for byte, including run_id and operation_id. A key of (run_id, operation_id) isolates repeated runs. The first body has this shape.
 
 ```json
 {"run_id":"<random run>","tx_hash":"<64 hex characters>","operation_id":"<decimal ID>","customer_ref":"customer-42","amount":"102.55","asset_code":"XLM","asset_issuer":null,"memo":"customer-42","network":"testnet","synthetic":true}
 ```
 
 2. Acknowledge each POST with a 2xx JSON or empty response after processing. Isolate writes and reads by run_id. Expose actual disposable credits via `GET {base}/test/credits?run_id={run_id}`. Return `{"run_id":"<same run>","credits":[...]}` or a bare array scoped to the run. Each row requires strings for operation_id, tx_hash, customer_ref, amount and asset_code. Keep decimal amounts and IDs as strings to avoid rounding.
-3. PASS requires exactly one matching native XLM credit per operation and no extras. Zero credits is a FAIL. A connection, schema or run mismatch yields “Could not verify”. Each step times out after 10 seconds. No polling or retry. If your service queues writes, wait for them before acknowledging. The result depends on what the endpoint reports. Independent staging integration remains unverified.
+3. PASS requires exactly two rows in any order, one matching native XLM credit per distinct operation and no extras. Zero credits is a FAIL. A connection, schema or run mismatch yields “Could not verify”. Each step times out after 10 seconds. No polling or automatic transport retries. The deliberate third delivery tests sequential redelivery. If your service queues writes, wait for them before acknowledging. The result depends on what the endpoint reports. Independent staging integration remains unverified.
 
 Answer OPTIONS preflight with 204 and include these response headers on OPTIONS, POST and GET, including error responses. Replace the origin with the page's exact scheme, hostname and port.
 
@@ -52,12 +48,6 @@ Access-Control-Allow-Origin: http://127.0.0.1:4173
 Access-Control-Allow-Methods: POST, GET, OPTIONS
 Access-Control-Allow-Headers: Content-Type
 ```
-
-## Soroban event evidence preview
-
-The browser reads Stellar testnet RPC at https://soroban-testnet.stellar.org using getLatestLedger and getEvents. The preset is the testnet native XLM Stellar Asset Contract `CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC`. [Recorded RPC evidence](evidence/soroban-testnet.json) includes a transfer in ledger 6505420, transaction `7cff7912d03ef7f8b8f325f548b322f5297ccfd8287b886a93900dd447ebc571`, on 2026-12-29 at 13:26:01 UTC. The form queries live data. It never substitutes this snapshot.
-
-The example filters for four-topic transfers. Editing the contract clears that filter. Load more uses the RPC cursor in pages of ten within the original 100-ledger window. Empty results are valid. Retention, network issues and testnet resets can affect availability. Values are in raw contract units. Unknown SCVals stay as base64 XDR and the raw event is inspectable. This preview performs no invocation, signing or full contract tests. An event alone cannot demonstrate a customer credit.
 
 ## Review and test
 
@@ -200,7 +190,16 @@ This is an off-chain **deposit-handler replay**, not an on-chain replay or signi
 
 Local MVP for incoming Stellar deposits. No hosted integration, production listener, key management, custody or real balance processing. Independent team integration is unproven. The reference uses an in-memory journal; it does not establish database transaction durability, concurrent redeliveries, crash recovery, production readiness, or authenticity of external audit data. You must bridge actual application postings rather than synthesize observations from input fixtures. Local adapter code is trusted and runs with the Node process's permissions; do not run unknown adapters or attach a production store. No real customer data or credentials are required. A passing regression suite does not prove that a production crediting pipeline is correct.
 
-## License and release status
+## Supplemental Soroban evidence
 
-Original project source is provided for owner review; license is intentionally not assigned yet. Manrope is distributed under the included [SIL Open Font License](web/manrope-OFL.txt). The logo assets are preserved from the existing design. Live demo and public repository are linked at the top of this README.
-[Live site](https://xetlo.vercel.app/) · [Fallback site](https://xetlo.elijah-isiom-7304.chatgpt.site/) · [GitHub repository](https://github.com/miretti67/xetlo) · [Reproduction guide](REVIEW.md) · [Download 
+The separate [counter receipt](web/deposits.json) records demo units only. No tokens moved. Static sites query testnet RPC directly. Loopback uses the Node proxy. Both keep the saved snapshot labeled if live verification fails. Horizon import requires the local Node server. The following event explorer uses a different contract.
+
+The browser reads Stellar testnet RPC at https://soroban-testnet.stellar.org using getLatestLedger and getEvents. The preset is the testnet native XLM Stellar Asset Contract `CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC`. [Recorded RPC evidence](evidence/soroban-testnet.json) includes a transfer in ledger 6505420, transaction `7cff7912d03ef7f8b8f325f548b322f5297ccfd8287b886a93900dd447ebc571`, on 2026-12-29 at 13:26:01 UTC. The form queries live data. It never substitutes this snapshot.
+
+The example filters for four-topic transfers. Editing the contract clears that filter. Load more uses the RPC cursor in pages of ten within the original 100-ledger window. Empty results are valid. Retention, network issues and testnet resets can affect availability. Values are in raw contract units. Unknown SCVals stay as base64 XDR and the raw event is inspectable. This preview performs no invocation, signing or full contract tests. An event alone cannot demonstrate a customer credit.
+
+## License
+
+Xetlo is open source under the [MIT License](LICENSE). Copyright (c) 2026 Elijah Isioma.
+
+Manrope is distributed under the [SIL Open Font License](web/manrope-OFL.txt).

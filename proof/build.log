@@ -1,5 +1,5 @@
 
-> xetlo@0.4.1 build
+> xetlo@0.4.2 build
 > node scripts/build-web.js
 
 Generated web report from 12/12 passing reference fixtures, 1 detected negative-control failure, 2 evidence replays.

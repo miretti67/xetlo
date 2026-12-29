@@ -8,3 +8,5 @@ coverage/
 
 contract/target/
 __pycache__/
+
+/drafts/

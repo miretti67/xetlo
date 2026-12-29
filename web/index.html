@@ -92,7 +92,7 @@
   <section class="section wrap tool-section" id="connect" aria-labelledby="connectTitle">
     <div class="section-heading">
       <div><p class="eyebrow">Connect</p><h2 id="connectTitle">Test the code that turns a payment into a credit.</h2></div>
-      <p>Try the working in-browser sample or run the Node.js sample on localhost. To test your own app, implement the proposed HTTP adapter on a disposable staging endpoint.</p>
+      <p>Send two synthetic payments with the same transaction hash, then resend the first unchanged. A passing handler reports exactly two matching credits.</p>
     </div>
     <div class="evidence-card connect-grid">
       <div class="sample-controls">
@@ -100,11 +100,14 @@
         <div class="segmented" role="group" aria-label="Sample handler mode">
           <button type="button" data-sample="correct" aria-pressed="true">Correct</button>
           <button type="button" data-sample="faulty" aria-pressed="false">Faulty</button>
+          <button type="button" data-sample="blind" aria-pressed="false">Blind</button>
         </div>
+        <p class="small muted">Correct uses operation IDs. Faulty uses the shared hash. Blind credits every delivery.</p>
+        <div class="retry-flow" aria-label="Delivery sequence"><span>Op 1</span> → <span>Op 2</span> → <span>Retry 1</span> → <span>Read</span></div>
         <button type="button" class="button primary" id="trySample">Try the sample handler</button>
       </div>
       <form id="stagingForm" novalidate>
-        <label for="baseUrl"><strong>Staging base URL</strong> <span class="tag">Proposed HTTP adapter</span></label>
+        <label for="baseUrl"><strong>Staging base URL</strong> <span class="tag">proposed HTTP adapter</span></label>
         <input id="baseUrl" type="url" class="tool-input" placeholder="https://staging.example.com" autocomplete="off" spellcheck="false" required aria-describedby="safety">
         <p class="small muted" id="safety">Disposable staging only. Never use production or paste secrets or API keys. Synthetic testnet amounts only. Each run_id isolates the test credits.</p>
         <label class="check-line"><input id="stagingConsent" type="checkbox" required autocomplete="off">This is a staging/test endpoint, not production</label>
@@ -150,10 +153,10 @@
         <p id="creditEvidence" class="small"></p></div>
       <a href="#replay" class="button secondary">Compare replay rules</a>
     </div>
-    <div class="evidence-tools"><a href="#import">Import via Horizon</a><a href="#soroban">Read Soroban events</a></div>
+    <div class="evidence-tools"><a href="#import">Import via Horizon</a><a href="#soroban">Supplemental Soroban evidence</a></div>
   </section>
   <section class="section wrap import-section" id="import" aria-labelledby="importTitle">
-    <div class="section-heading"><div><p class="eyebrow">Live Horizon lookup · Read only</p><h2 id="importTitle">Import a transaction.</h2></div><p>Look up a real transaction with exactly two successful standard payments to one destination in the same asset. The replay uses a synthetic customer.</p></div>
+    <div class="section-heading"><div><p class="eyebrow">Horizon lookup · Local Node server only</p><h2 id="importTitle">Import a transaction.</h2></div><p>Look up a real transaction with exactly two successful standard payments to one destination in the same asset. The replay uses a synthetic customer.</p></div>
     <div class="import-box">
       <form id="importForm" novalidate class="import-form">
         <label><span>Network</span><select id="importNetwork"><option value="testnet">Testnet</option><option value="public">Public (read-only)</option></select></label>
@@ -162,35 +165,6 @@
       </form>
       <div id="importMessage" class="small muted" role="status" aria-live="polite">Run the local server to import native XLM or configured public-network USDC payments. No signing or submission.</div>
       <div id="importPreview" class="import-preview" hidden><div id="importDetails"></div><button type="button" class="button primary" id="importReplay">Replay imported example</button></div>
-    </div>
-  </section>
-  <section class="section wrap tool-section" id="soroban" aria-labelledby="eventTitle">
-    <div class="section-heading">
-      <div><p class="eyebrow">Live testnet RPC · Preview</p><h2 id="eventTitle">Soroban contract events</h2></div>
-      <p>Xetlo reads Soroban contract events as evidence — not full contract testing yet.</p>
-    </div>
-    <div class="evidence-card">
-      <article id="deposits">
-        <p class="eyebrow">Xetlo · Stellar testnet</p>
-        <h3>Deposit history for one customer</h3>
-        <p class="small muted">Demo units only. Each event reports the balance after crediting the deposit.</p>
-        <div id="receipt"></div>
-        <p id="depositStatus" role="status"></p>
-        <button class="button primary" id="refreshDeposits" disabled>Verify both via RPC</button> · <a href="deposits.json">Raw RPC record</a>
-      </article>
-      <h3>Explore another contract</h3>
-      <form id="eventForm" novalidate>
-        <label for="contract"><strong>Contract ID</strong></label>
-        <div class="tool-line">
-          <input id="contract" class="tool-input" placeholder="C…" required autocomplete="off" spellcheck="false">
-          <button class="button primary" type="submit" id="fetchEvents">Read events</button>
-        </div>
-        <label class="check-line"><input id="transfers" type="checkbox" checked>Only four-topic transfer events</label>
-        <p class="small muted"><button class="example-link" id="useNative" type="button">Use native XLM example</button> · Stellar Asset Contract on testnet. Reads the last 100 ledgers. Values use raw contract units.</p>
-      </form>
-      <p class="small" role="status" id="rpcMessage"></p>
-      <div id="eventRows"></div>
-      <button class="button secondary" id="moreEvents" type="button" hidden>Load more events</button>
     </div>
   </section>
   <section class="section wrap" id="coverage" aria-labelledby="coverageTitle">
@@ -231,8 +205,37 @@ node check.js --adapter ./my-adapter.js</code></pre>
       </div>
     </div>
   </section>
+  <section class="section wrap tool-section" id="soroban" aria-labelledby="eventTitle">
+    <div class="section-heading">
+      <div><p class="eyebrow">Supplemental evidence · Testnet</p><h2 id="eventTitle">Soroban demo counters</h2></div>
+      <p>This separate example records counters. No tokens move. Events cannot prove a customer credit or full contract correctness.</p>
+    </div>
+    <div class="evidence-card">
+      <article id="deposits">
+        <p class="eyebrow">Xetlo · Stellar testnet</p>
+        <h3>Recorded counter changes</h3>
+        <p class="small muted">Saved receipt · 125 + 75 = 200 demo units. Live checks depend on network access and RPC history.</p>
+        <div id="receipt"></div>
+        <p id="depositStatus" role="status"></p>
+        <button class="button primary" id="refreshDeposits" disabled>Check live testnet RPC</button> · <a href="deposits.json">Raw RPC record</a>
+      </article>
+      <h3>Explore another contract</h3>
+      <form id="eventForm" novalidate>
+        <label for="contract"><strong>Contract ID</strong></label>
+        <div class="tool-line">
+          <input id="contract" class="tool-input" placeholder="C…" required autocomplete="off" spellcheck="false">
+          <button class="button primary" type="submit" id="fetchEvents">Read events</button>
+        </div>
+        <label class="check-line"><input id="transfers" type="checkbox" checked>Only four-topic transfer events</label>
+        <p class="small muted"><button class="example-link" id="useNative" type="button">Use native XLM example</button> · Stellar Asset Contract on testnet. Reads the last 100 ledgers. Values use raw contract units.</p>
+      </form>
+      <p class="small" role="status" id="rpcMessage"></p>
+      <div id="eventRows"></div>
+      <button class="button secondary" id="moreEvents" type="button" hidden>Load more events</button>
+    </div>
+  </section>
 </main>
-<footer class="footer wrap"><span>Xetlo v0.4.1 · Payment-integrity testing</span><span>Non-custodial testing. A passing check cannot guarantee production behavior.</span></footer>
+<footer class="footer wrap"><span>Xetlo v0.4.2 · Payment-integrity testing</span><span>Non-custodial testing. A passing check cannot guarantee production behavior.</span></footer>
 <noscript><div class="wrap warning">JavaScript is required to inspect the replay. The local CLI remains available in the source ZIP.</div></noscript>
 </body>
 </html>

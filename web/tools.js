@@ -66,8 +66,8 @@
     if (!trace.length) return;
     $('trace').hidden = false;
     if (sample) $('payloads').append(el('p', 'SAMPLE · In-browser demo. No network requests.', 'small muted'));
-    trace.forEach(({ method, url, body, status, response }) => {
-      $('payloads').append(el('h4', method + ' ' + url));
+    trace.forEach(({ label, url, body, status, response }) => {
+      $('payloads').append(el('h4', label + ' · ' + url));
       if (body) $('payloads').append(el('pre', JSON.stringify(body, null, 2)));
       $('payloads').append(el('strong', status ? 'HTTP ' + status : 'No response', 'small'));
       if (response !== undefined) $('payloads').append(el('pre', response || '(empty body)'));
@@ -79,7 +79,7 @@
     const trigger = sample ? $('trySample') : $('sendStaging');
     const hadFocus = document.activeElement === trigger;
     controls.forEach(control => control.disabled = true);
-    const source = sample ? 'SAMPLE · In-browser demo · ' + (mode === 'correct' ? 'Correct' : 'Faulty') : 'Staging endpoint';
+    const source = sample ? 'SAMPLE · In-browser demo · ' + ({correct:'Correct', faulty:'Faulty · Hash only', blind:'Blind · No deduplication'})[mode] : 'Staging endpoint';
     const title = el('span', source, 'source');
     const progress = el('p', 'Preparing deposit…', 'small');
     status.append(title, progress);
@@ -95,7 +95,8 @@
     } else {
       const badge = el('span', result.pass ? 'PASS' : 'FAIL', 'verdict ' + (result.pass ? 'pass' : 'fail'));
       status.append(line(title, badge));
-      status.append(el('p', result.pass ? 'Both operations credited exactly once to the right customer for the right amounts.' : result.issues.join(' '), 'small'));
+      status.append(el('strong', '3 deliveries · ' + result.actual.length + (result.actual.length === 1 ? ' credit' : ' credits') + ' reported · 2 expected', 'delivery-summary'));
+      status.append(el('p', result.pass ? 'Both operations credited once. Retrying operation 1 added no extra credit.' : result.issues.join(' '), 'small'));
       comparison(result.expected, result.actual);
     }
     inspect(result.trace, sample);

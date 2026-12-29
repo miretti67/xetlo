@@ -44,7 +44,7 @@ test('reject a different run, unsafe numeric types and incomplete credit fields'
 for(const sample of ['correct','faulty']) test('sample '+sample+' follows the full protocol',async()=>{
   const r=await runCheck({sample,fetcher:()=>assert.fail('external call')});
   assert.equal(r.pass,sample==='correct');
-  assert.deepEqual(r.trace.map(t=>t.method),['POST','POST','GET']);
+  assert.deepEqual(r.trace.map(t=>t.method),['POST','POST','POST','GET']);
   assert.equal(r.actual.length,r.pass?2:1);
   assert.equal(r.actual[0].amount,'102.55');
   if(!r.pass) assert.match(r.issues.join(' '),/0.93.*hash collision/);
@@ -60,7 +60,7 @@ test('external protocol uses exact routes, no credentials and isolates repeat ru
   for(let i=0;i<2;i++){
     const r=await runCheck({...options,fetcher});
     assert.equal(r.pass,true);
-    assert.deepEqual(r.trace.map(t=>t.url),[base+'/test/deposit-event',base+'/test/deposit-event',base+'/test/credits?run_id='+r.expected[0].run_id]);
+    assert.deepEqual(r.trace.map(t=>t.url),[base+'/test/deposit-event',base+'/test/deposit-event',base+'/test/deposit-event',base+'/test/credits?run_id='+r.expected[0].run_id]);
   }
 });
 test('URL validation accepts HTTPS and exact HTTP loopback hosts only',()=>{
@@ -76,7 +76,7 @@ test('no requests before consent or for invalid endpoints',async()=>{
     assert.ok(r.error);
   }
 });
-for(const [index,step] of ['POST operation 1','POST operation 2','GET credits'].entries()){
+for(const [index,step] of ['POST operation 1','POST operation 2','POST retry operation 1','GET credits'].entries()){
   test('timeout at '+step+' aborts and yields no verdict',async()=>{
     let i=0;
     const fetcher=async(url,{signal})=>i++===index?new Promise((resolve,reject)=>signal.addEventListener('abort',()=>reject(signal.reason))):Response.json({});
@@ -106,3 +106,40 @@ for(const [body,error] of [['oops',/Non-JSON/],['{"bad":1}',/schema/],['[]',null
     else {assert.equal(r.pass,false);assert.match(r.issues[0],/Zero credits/);}
   });
 }
+
+test('1, 2, 1 retry uses the identical serialized event and keeps two expectations',async()=>{
+  const writes=[];
+  const handle=sampleHandler('correct');
+  const r=await runCheck({...options,fetcher:(url,init)=>{
+    if(init.method==='POST') writes.push(init.body);
+    else assert.equal(writes.length,3);
+    return handle(url,init);
+  }});
+  assert.equal(r.pass,true);
+  assert.equal(writes[0],writes[2]);
+  assert.notEqual(writes[0],writes[1]);
+  assert.equal(r.expected.length,2);
+  assert.equal(r.actual.length,2);
+});
+test('append-only external adapter fails despite successful acknowledgments',async()=>{
+  const ledger=[];
+  const r=await runCheck({...options,fetcher:async(url,init)=>{
+    if(init.method==='GET') return Response.json(ledger);
+    ledger.push(JSON.parse(init.body));
+    return new Response(null,{status:204});
+  }});
+  assert.equal(r.actual.length,3);
+  assert.equal(r.pass,false);
+  assert.match(r.issues.join(' '),/Operation 1 has duplicate credits/);
+});
+test('blind sample overcredits while hash-only sample loses the second payment',async()=>{
+  const blind=await runCheck({sample:'blind'});
+  const faulty=await runCheck({sample:'faulty'});
+  assert.deepEqual([blind.pass,blind.actual.length,faulty.pass,faulty.actual.length],[false,3,false,1]);
+  assert.match(blind.issues.join(' '),/duplicate/);
+  assert.match(faulty.issues.join(' '),/missing/);
+});
+test('credit comparison accepts reordered rows but rejects duplicate substitution at count two',()=>{
+  assert.equal(verdict(expected,[two,one]).pass,true);
+  assert.equal(verdict(expected,[one,one]).pass,false);
+});

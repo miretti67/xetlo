@@ -25,7 +25,7 @@ test('version, navigation, real evidence, adapter and flow agree', () => {
   assert.deepEqual([...links.matchAll(/<a href="#(.*?)">(.*?)<\/a>/g)].map(m => m[2]),
     ['Replay', 'Connect', 'Evidence', 'Coverage', 'Run locally']);
   assert.deepEqual([...html.matchAll(/<section class="[^"]+" id="(.*?)"/g)].map(m => m[1]),
-    ['top', 'connect', 'evidence', 'import', 'soroban', 'coverage', 'local']);
+    ['top', 'connect', 'evidence', 'import', 'coverage', 'local', 'soroban']);
   for (const [, id] of html.matchAll(/href="#([^"]+)"/g)) assert.ok(html.includes('id="' + id + '"'), id);
   const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]);
   assert.equal(new Set(ids).size, ids.length);
@@ -127,7 +127,7 @@ test('real Node sample, preflight, run isolation and operation idempotency', {ti
   const post = body => fetcher(first.trace[0].url,{method:'POST',body:JSON.stringify(body)});
   assert.equal((await post(first.expected[0])).status,200);
   assert.equal((await post({...first.expected[0],synthetic:false})).status,400);
-  const data = await (await fetcher(first.trace[2].url,{})).json();
+  const data = await (await fetcher(first.trace[3].url,{})).json();
   assert.deepEqual(data.credits,first.actual);
   assert.notEqual(data.run_id,second.expected[0].run_id);
   assert.equal((await fetch(base+'/test/credits',{headers:{origin:'https://wrong.example'}})).status,403);

@@ -151,3 +151,11 @@
 #receipt section {padding:14px 0;border-top:1px solid var(--line)}
 #receipt code {display:block;font-size:14px;margin:6px 0}
 #depositStatus {font-weight:700}
+
+.sample-controls .segmented {display:grid; grid-template-columns:repeat(3,minmax(0,1fr))}
+.sample-controls .segmented button {min-width:0;padding-inline:3px}
+.retry-flow {display:flex; align-items:center; justify-content:space-between; gap:3px; font-size:clamp(11px,2vw,14px);font-weight:800}
+.retry-flow span {background:rgba(75,115,255,.12); padding:7px 5px;border-radius:8px}
+.delivery-summary {display:block;margin:16px 0 6px;font-size:16px}
+#depositStatus {overflow-wrap:anywhere}
+

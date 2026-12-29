@@ -152,6 +152,11 @@
  $('statNegative').textContent=data.negative.passed+'/'+data.negative.total;
  $('refCount').textContent=data.reference.passed+'/'+data.reference.total;
  $('badCount').textContent=data.negative.passed+'/'+data.negative.total;
+ const localImport = ['localhost','127.0.0.1','[::1]'].includes(location.hostname);
+ if (!localImport) {
+  $('importFetch').disabled=true;
+  $('importFetch').textContent='Local server only';
+ }
  function clearImport(){
   imported=null;
   $('importPreview').hidden=true;
@@ -167,7 +172,7 @@
    $('importMessage').textContent='Invalid hash. Enter exactly 64 hexadecimal characters.';
    $('importHash').focus();return;
   }
-  if(location.protocol==='file:'){$('importMessage').textContent='Start node scripts/serve.js, then open the local URL to import.';return;}
+  if(!localImport){$('importMessage').textContent='Start node scripts/serve.js, then open the local URL to import.';return;}
   $('importHash').disabled=$('importNetwork').disabled=true;
   const submit=$('importFetch');submit.disabled=true;submit.textContent='Fetching…';$('importMessage').textContent='Fetching public operation data via Horizon…';
   try{

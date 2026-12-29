@@ -69,13 +69,14 @@ with sync_playwright() as pw:
         assert archive.testzip() is None
         assert json.loads(archive.read('xetlo/package.json'))==json.loads((root/'package.json').read_text())
     print('Three clipboard actions and the source download passed')
-    for mode in ['correct','faulty','correct']:
+    for mode in ['correct','faulty','blind','correct']:
         click(f'[data-sample="{mode}"]')
         click('#trySample')
-        expect(loc('#checkStatus .verdict')).to_have_text('FAIL' if mode=='faulty' else 'PASS')
+        expect(loc('#checkStatus .verdict')).to_have_text('FAIL' if mode!='correct' else 'PASS')
         expect(loc('#checkStatus')).to_contain_text('SAMPLE')
         click('#trace summary')
-        assert loc('#payloads h4').count()==3
+        assert loc('#payloads h4').count()==4
+        assert 'retry operation 1' in loc('#payloads h4').nth(2).inner_text()
         assert '0.93' in loc('#payloads').inner_text()
     for url,reason in [('bad','Invalid URL'),('http://staging.example.com','require HTTPS'),(sample,'Confirm this is')]:
         loc('#baseUrl').fill(url)

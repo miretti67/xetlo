@@ -1,6 +1,6 @@
 {
   "name": "xetlo",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "private": true,
   "description": "Payment-integrity testing layer between Stellar payments and customer balances.",
   "type": "commonjs",
@@ -11,5 +11,5 @@
     "dev": "node scripts/serve.js"
   },
   "engines": {"node": ">=22"},
-  "license": "UNLICENSED"
+  "license": "MIT"
 }

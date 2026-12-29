@@ -37,3 +37,23 @@ test('Server uses fixed testnet filter and never serves cached success on RPC er
   offline=true;
   assert.equal((await fetch(url)).status,502);
 });
+test('static site reads exact historical filter directly with no local backend',async()=>{
+  const rows=await verify.checkLive(record,false,async(url,init)=>{
+    assert.equal(url,'https://soroban-testnet.stellar.org');
+    assert.deepEqual(JSON.parse(init.body),{jsonrpc:'2.0',id:1,method:'getEvents',params:record.params});
+    return Response.json({jsonrpc:'2.0',id:1,result:{events}});
+  });
+  assert.deepEqual(rows,events);
+});
+test('static RPC rejects expired history, offline, HTML and mismatched receipts',async()=>{
+  for(const [res,reason] of [
+    [()=>Response.json({error:{message:'ledger outside retention'}}),/retention/],
+    [()=>{throw Error('offline')},/could not reach/],
+    [()=>new Response('<!doctype html>'),/non-JSON/],
+    [()=>Response.json({jsonrpc:'2.0',id:1,result:{events:[]}}),/expired/],
+    [()=>Response.json({jsonrpc:'2.0',id:1,result:{events:events.slice().reverse()}}),/identity/]
+  ]) await assert.rejects(verify.checkLive(record,false,res),reason);
+});
+test('missing local backend explains HTML fallback without a JSON parse error',async()=>{
+  await assert.rejects(verify.checkLive(record,true,async()=>new Response('<!doctype html>')),/Local RPC route unavailable/);
+});
