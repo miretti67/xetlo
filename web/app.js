@@ -5,10 +5,10 @@
  const replay=window.XetloReplay;
  if(!data||!replay){$('verdict').textContent='Unavailable';$('replayResult').textContent='Replay data could not be loaded. Run node scripts/build-web.js from the source folder.';return;}
  const examples=[...data.proofs];
- let exampleIndex=0,mode='hash',coverageAdapter='reference',caseId=9,imported=null;
+ let exampleIndex=Math.max(0,examples.findIndex(x=>x.proof.network==='public' && x.proof.operations[0].asset_code==='USDC')),mode='hash',coverageAdapter='reference',caseId=9,imported=null;
  const modeButtons=[...document.querySelectorAll('[data-mode]')];
  const coverageButtons=[...document.querySelectorAll('[data-coverage]')];
- const labels={Identify:'Customer routing',Validate:'Asset and operation checks',Protect:'Exactly-once posting'};
+ const labels={Identify:'Right customer',Validate:'Right amount and asset',Protect:'Each payment exactly once'};
  const el=(tag,text,className)=>{const x=document.createElement(tag);if(text!==undefined)x.textContent=text;if(className)x.className=className;return x;};
  const current=()=>examples[exampleIndex];
  function selectTheme(dark){
@@ -37,7 +37,7 @@
   modeButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
   $('networkTag').textContent=origin==='imported'?'Imported':proof.network==='testnet'?'Testnet':'Public';
   $('assetLabel').textContent=m.asset==='XLM'?'Native XLM':'Circle USDC';
-  $('modeHint').textContent=mode==='hash'?'Negative control':'Reference adapter';
+  $('modeHint').textContent=mode==='hash'?'Faulty example':'Corrected example';
   $('verdict').className='verdict '+(m.passed?'pass':'fail');
   $('verdict').textContent=m.passed?'Passed':'Failed';
   $('creditCount').textContent=m.count+' of '+m.operations.length+' credits';
@@ -52,7 +52,7 @@
    right.title=op.reason;row.append(left,right);return row;
   });
   $('operationRows').replaceChildren(...rows);
-  const text=m.passed?'Both distinct operations posted exactly once.':'The hash-only adapter skipped the second payment because the transaction hash was already credited.';
+  const text=m.passed?'Both payments were credited once.':'The second payment was skipped because the app treated both payments as the same transaction.';
   $('resultNote').replaceChildren(el('span',text),document.createElement('br'),el('code',m.passed?'CREDIT_POSTED':m.reasons[0]||'ENTRY_MISMATCH'));
   $('simTitle').textContent='Customer A · '+m.actual+' '+m.asset+' credited';
   $('creditEvidence').textContent=(m.passed?'Operation ID':'Transaction hash')+' · '+m.count+' of '+m.operations.length+' credits. '+text;
@@ -99,7 +99,7 @@
  async function copy(button,value){
   try{await navigator.clipboard.writeText(value);button.textContent='Copied';}
   catch{button.textContent='Copy failed';}
-  window.setTimeout(()=>button.textContent=button.id==='copyCommand'?'Copy demo':'Copy',1600);
+  window.setTimeout(()=>button.textContent=button.id==='copyCommand'?'Copy demo command':'Copy',1600);
  }
  $('copyHash').addEventListener('click',()=>copy($('copyHash'),current().proof.hash));
  $('copyCommand').addEventListener('click',()=>copy($('copyCommand'),'node check.js --demo'));

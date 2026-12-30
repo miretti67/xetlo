@@ -29,7 +29,7 @@
 
   function showReady() {
     clearResult();
-    status.append(el('h3', 'Expected credits'), el('p', 'Run a sample or connect a staging endpoint to compare recorded credits.', 'small muted'));
+    status.append(el('h3', 'Expected credits'), el('p', 'Run the sample test, or enter a disposable test endpoint, to compare expected and recorded credits.', 'small muted'));
     comparison(['102.55', '0.93'].map(amount => ({ amount, asset_code: 'XLM', customer_ref: 'customer-42' })));
   }
 

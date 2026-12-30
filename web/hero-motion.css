@@ -1,9 +1,13 @@
 /* Xetlo homepage motion: independent of the live replay */
 .xetlo-motion { margin-block: clamp(1.5rem, 4vw, 3.5rem); }
-.xetlo-motion-frame { position: relative; width: 100%; max-width: 1088px; margin: 0 auto; aspect-ratio: 1088 / 640; overflow: hidden; border-radius: clamp(8px, 2vw, 20px); background: #101820; }
+.xetlo-motion-frame { position: relative; width: 100%; max-width: 1088px; margin: 0 auto; aspect-ratio: 1088 / 640; overflow: hidden; border-radius: clamp(8px, 2vw, 20px); background: #326df7; }
 .xetlo-motion-frame img, .xetlo-motion-frame video { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; }
 .xetlo-motion-frame video { opacity: 0; pointer-events: none; }
 .xetlo-motion.is-playing video { opacity: 1; }
 .xetlo-motion-control { display: block; margin: 12px auto 0; }
 .xetlo-motion-control[hidden] { display: none; }
 @media (prefers-reduced-motion: reduce) { .xetlo-motion-frame video, .xetlo-motion-control { display: none !important; } }
+
+.xetlo-motion-footer {display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;color:var(--muted);font-size:.875rem;}
+.xetlo-motion-footer .xetlo-motion-control {margin:0;}
+@media(max-width:520px){.xetlo-motion-footer{flex-wrap:wrap;font-size:.8125rem;}}

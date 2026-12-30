@@ -21,7 +21,7 @@
     if (!loaded) {
       loaded = true;
       let supported = 0, errors = 0;
-      for (const [src, type] of [['media/xetlo/hero.webm','video/webm'],['media/xetlo/hero.mp4','video/mp4']]) {
+      for (const [src, type] of [['media/xetlo/azure-hero.webm','video/webm'],['media/xetlo/azure-hero.mp4','video/mp4']]) {
         if (!video.canPlayType(type)) continue;
         ++supported;
         const source = document.createElement('source');

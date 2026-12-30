@@ -17,15 +17,15 @@ const source = file => fs.readFileSync(path.join(root, file), 'utf8');
 
 test('version, navigation, real evidence, adapter and flow agree', () => {
   const html = source('web/index.html');
-  assert.match(html, /payment-integrity testing layer between Stellar payments and customer balances/);
+  assert.match(html, /local testing toolkit for Stellar fintech developers/);
   assert.ok(html.includes('Xetlo v' + require('../package.json').version));
-  assert.doesNotMatch(html, /in development|Two deposits|credited twice/i);
+  assert.doesNotMatch(html, /in development|Two deposits/i);
   assert.match(html, /proposed HTTP adapter/);
   const links = html.match(/id="navLinks">(.+?)<\/div>/)[1];
   assert.deepEqual([...links.matchAll(/<a href="#(.*?)">(.*?)<\/a>/g)].map(m => m[2]),
-    ['Replay', 'Connect', 'Evidence', 'Coverage', 'Run locally']);
+    ['Overview', 'Demo', 'Get started', 'Docs']);
   assert.deepEqual([...html.matchAll(/<section class="[^"]+" id="(.*?)"/g)].map(m => m[1]),
-    ['top', 'connect', 'evidence', 'import', 'coverage', 'local', 'soroban']);
+    ['top', 'how', 'demo', 'start-testing', 'local', 'integration', 'connect', 'technical', 'coverage', 'evidence', 'import', 'soroban']);
   for (const [, id] of html.matchAll(/href="#([^"]+)"/g)) assert.ok(html.includes('id="' + id + '"'), id);
   const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]);
   assert.equal(new Set(ids).size, ids.length);

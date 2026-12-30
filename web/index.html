@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#F5F5F7">
-<meta name="description" content="Xetlo is the payment-integrity testing layer between Stellar payments and customer balances. Verify the customer, amount and number of credits.">
-<title>Xetlo — Stellar payment-integrity testing</title>
+<meta name="description" content="A local testing toolkit for Stellar fintech developers. Check that each deposit credits the right customer, the right amount, exactly once.">
+<title>Xetlo — Catch deposit bugs before release</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22100%22%20height%3D%22100%22%20viewBox%3D%220%200%20100%20100%22%3E%3Cpath%20fill%3D%22%232D56FF%22%20fill-rule%3D%22evenodd%22%20d%3D%22M1%203H5L8%205.5L11%203H15L12%206.5V9.5L15%2013H11L8%2010.5L5%2013H1L4%209.5V6.5ZM5%206H7V10H5ZM9%206H11V10H9Z%22%20transform%3D%22scale%286.25%29%22%2F%3E%3C%2Fsvg%3E">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="hero-motion.css">
@@ -19,6 +19,8 @@
 <script src="soroban.js" defer></script>
 <script src="deposits.js" defer></script>
 <script src="tools.js" defer></script>
+<link rel="stylesheet" href="review.css">
+<script src="review.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -26,54 +28,67 @@
   <nav class="nav wrap" aria-label="Main navigation">
     <a href="#top" class="brand" aria-label="Xetlo home"><img class="brand-light" src="logo-light.svg" alt="Xetlo"><img class="brand-dark" src="logo-dark.svg" alt="Xetlo"></a>
     <button type="button" id="navMenu" class="button secondary" aria-expanded="false" aria-controls="navLinks" aria-label="Navigation menu"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 4h16M2 10h16M2 16h16" stroke="currentColor" stroke-width="2"/></svg></button>
-    <div class="nav-links" id="navLinks"><a href="#replay">Replay</a><a href="#connect">Connect</a><a href="#evidence">Evidence</a><a href="#coverage">Coverage</a><a href="#local">Run locally</a></div>
+    <div class="nav-links" id="navLinks"><a href="#top">Overview</a><a href="#demo">Demo</a><a href="#local">Get started</a><a href="#technical">Docs</a><a href="https://github.com/miretti67/xetlo">GitHub</a></div>
     <div class="nav-actions">
       <button id="themeToggle" class="theme" type="button" aria-pressed="false" aria-label="Switch to dark mode" title="Switch to dark mode">
         <svg class="moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M20.8 14.2A9 9 0 0 1 9.8 3.2a9 9 0 1 0 11 11Z"/></svg>
         <svg class="sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M19 5l-1.4 1.4M6.4 17.6 5 19"/></svg><span id="themeLabel">Dark</span>
       </button>
-      <button type="button" class="button primary nav-cta" data-try>Try replay</button>
+      <a class="button primary nav-cta" href="xetlo-source.zip" download="xetlo-source.zip">Download toolkit <span aria-hidden="true">↓</span></a>
     </div>
   </nav>
 </header>
 <main id="main">
-  <section class="hero wrap" id="top">
-    <div class="hero-copy">
-      <p class="eyebrow"><span class="mini-ledger" aria-hidden="true"><i></i><i></i><i></i></span> Payment-integrity testing</p>
-      <h1>One Stellar transaction.<br> Two payments.<br> Did your app credit both?</h1>
-      <p class="lead">Xetlo is the payment-integrity testing layer between Stellar payments and customer balances. Check that the right customer gets the right amount exactly once.</p>
-      <div class="hero-actions">
-        <button type="button" id="heroStart" class="button primary">Switch to operation ID</button>
-        <button type="button" class="button secondary" data-try>Try replay</button>
-      </div>
-      <div class="hero-trust"><span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg> Runs locally</span><span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 6h14v12H5zM8 9l3 3-3 3m5 0h3"/></svg> Node.js 22+</span></div>
-      <p class="small hero-scope">The payments are real. The local replay simulates customer credits. Switch the deduplication rule to see why the second payment can go missing.</p>
+  <section class="front-hero wrap" id="top">
+    <div class="front-copy">
+      <p class="eyebrow intro-kicker"><span class="status-dot"></span> Open-source testing toolkit for Stellar apps</p>
+      <h1>Catch deposit bugs <em>before customers do.</em></h1>
+      <p class="front-lead">Xetlo helps developers test how their app credits Stellar payments. Start with 12 ready-made tests for missing, duplicate and incorrect customer credits.</p>
+      <div class="hero-actions"><a class="button primary hero-cta" href="#demo">Try the demo <span aria-hidden="true">↗</span></a><a class="button secondary hero-cta" href="xetlo-source.zip" download="xetlo-source.zip">Download toolkit <span aria-hidden="true">↓</span></a></div>
+      <div class="hero-promise"><span>Right customer.</span><span>Right amount.</span><span>Exactly once.</span></div><div class="trust-row"><span>Runs locally</span><span>Node.js 22+</span><span>No real funds moved</span></div>
     </div>
-    <div class="replay" id="replay" aria-labelledby="replayTitle" tabindex="-1">
-      <div class="replay-top">
-        <div><p class="panel-kicker">Interactive local replay</p><h2 id="replayTitle">Deposit reconciliation</h2></div>
-        <span class="tag" id="networkTag">Testnet</span>
+    <div class="front-visual" aria-label="Illustration of the reference demo: expected 103.48 USDC, simulated credit 102.55 USDC">
+      <div class="visual-grid"></div><div class="visual-path"></div>
+      <div class="visual-top"><div class="visual-label"><span class="dot-white"></span> SAMPLE DEPOSIT TEST</div><button type="button" class="intro-replay" id="replayIntro" aria-label="Replay the introductory animation" hidden><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 1-2.3-5.7L21 9M21 4v5h-5"/></svg><span>Replay</span></button></div>
+      <div class="receipt-stack">
+        <div class="mini-transfer"><span class="mini-icon">↓</span><div><b>Payment 01</b><small>Successful</small></div><b>102.55</b></div>
+        <div class="mini-transfer"><span class="mini-icon">↓</span><div><b>Payment 02</b><small>Successful</small></div><b>0.93</b></div>
       </div>
-      <div class="control-label"><span>Evidence</span><span id="assetLabel">Native XLM</span></div>
+      <div class="result-hero"><div class="intro-scan" aria-hidden="true"></div><div class="result-top"><span>Simulated customer balance</span><span class="hero-fail">1 credit missing</span></div><div class="visual-amount">102.55 <small>USDC</small></div><div class="result-bottom"><div><small>Expected</small><strong>103.48 USDC</strong></div><div><small>Missing</small><strong class="missing-amount">0.93 USDC</strong></div></div><div class="result-footer"><span>2 payments received · 1 credited</span><span class="intro-complete">Reference demo</span></div></div>
+      <p class="visual-caption">Actual on-chain payment amounts. Simulated customer credit.</p>
+    </div>
+  </section>
+  <section class="section wrap feature-section" id="how" aria-labelledby="featureHeading">
+    <div class="feature-heading"><p class="eyebrow">What Xetlo checks</p><h2 id="featureHeading">Three checks. One toolkit.</h2><p>Start with 12 ready-made Stellar deposit tests instead of writing each case from scratch.</p></div>
+    <div class="feature-grid"><article><div class="feature-icon"><svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="10" r="5"/><path d="M6 26c1-7 19-7 20 0"/></svg></div><div><h3>Right customer.</h3><p>Did the payment go to the correct customer account?</p><a href="#coverage" data-case-link="4">Explore customer checks →</a></div></article><article><div class="feature-icon"><svg viewBox="0 0 32 32" fill="none"><path d="M5 7h22v18H5zM10 16h12M16 10v12"/></svg></div><div><h3>Right amount.</h3><p>Did the app credit the correct amount and asset?</p><a href="#coverage" data-case-link="2">Explore payment checks →</a></div></article><article><div class="feature-icon"><svg viewBox="0 0 32 32" fill="none"><path d="M8 16l5 5 11-12"/><circle cx="16" cy="16" r="13"/></svg></div><div><h3>Exactly once.</h3><p>Did each payment get credited once, with no duplicates or skips?</p><a href="#coverage" data-case-link="9">Explore repeat checks →</a></div></article></div><div class="complement-note"><strong>Built to work alongside Stellar’s tools.</strong> Xetlo checks the final step: what your application records in the customer’s balance.</div>
+  </section>
+  <section class="section wrap demo-section" id="demo" aria-labelledby="demoTitle">
+    <div class="section-heading"><div><p class="eyebrow">Try it yourself</p><h2 id="demoTitle">Find a missing customer credit.</h2></div><p>Both payments arrived on Stellar. The faulty rule credited only one. Try the corrected rule to compare. Customer balances are simulated.</p></div>
+    <div class="demo-grid"><div class="demo-guide"><span class="demo-step">01</span><h3>See what went wrong.</h3><p>The two payments share a transaction hash. A faulty rule treats them as one, skipping the second payment.</p><span class="demo-step">02</span><h3>Credit both payments.</h3><p>Use each payment’s unique operation ID instead. Both credits are now recorded exactly once.</p><button type="button" id="heroStart" class="button primary">Test the corrected rule</button><p class="small muted">No wallet or setup required. Results are simulated customer credits.</p><a href="#evidence" class="demo-evidence">Inspect the real payment records ↗</a></div>    <div class="replay" id="replay" aria-labelledby="replayTitle" tabindex="-1">
+      <div class="replay-top">
+        <div><p class="panel-kicker">Example test · simulated customer credit</p><h2 id="replayTitle">Deposit test result</h2></div>
+        <span class="tag" id="networkTag">Public</span>
+      </div>
+      <div class="control-label"><span>Payment example</span><span id="assetLabel">Circle USDC</span></div>
       <div class="segmented" id="proofChoices" role="group" aria-label="Evidence transaction"></div>
-      <div class="control-label"><span>Deduplicate by</span><span id="modeHint">Negative control</span></div>
+      <div class="control-label"><span>How does the app identify a payment?</span><span id="modeHint">Negative control</span></div>
       <div class="segmented" role="group" aria-label="Deduplication method">
-        <button type="button" data-mode="hash" aria-pressed="true">Transaction hash</button>
-        <button type="button" data-mode="operation" aria-pressed="false">Operation ID</button>
+        <button type="button" data-mode="hash" aria-pressed="true">Transaction hash <small>(incorrect)</small></button>
+        <button type="button" data-mode="operation" aria-pressed="false">Operation ID <small>(correct)</small></button>
       </div>
       <div id="replayResult" class="replay-result">
         <div class="verdict-line"><span class="verdict fail" id="verdict">Failed</span><span id="creditCount" class="muted small">1 of 2 entries</span></div>
-        <div class="big-amount"><strong id="actualTotal">102.55</strong><span id="currency">XLM</span></div>
-        <p class="sim-label">Recorded simulated credit</p>
+        <div class="big-amount"><strong id="actualTotal">102.55</strong><span id="currency">USDC</span></div>
+        <p class="sim-label">Amount credited to simulated customer balance</p>
         <div class="metrics">
-          <div><span>Expected</span><strong id="expectedTotal">103.48 XLM</strong></div>
-          <div><span>Missing</span><strong id="missingTotal" class="bad-text">0.93 XLM</strong></div>
+          <div><span>Customer should receive</span><strong id="expectedTotal">103.48 USDC</strong></div>
+          <div><span>Still missing</span><strong id="missingTotal" class="bad-text">0.93 USDC</strong></div>
         </div>
         <div class="operations" id="operationRows" role="list" aria-label="Operation credit entries"></div>
         <div class="result-note" id="resultNote"></div>
       </div>
       <details class="loader-demo" id="loaderDemo">
-        <summary>Preview loader motion</summary>
+        <summary>Optional: preview Xetlo loading animation</summary>
         <button type="button" class="loader-preview" id="loaderPreview" aria-pressed="false"><svg class="loader-x" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
 <defs><mask id="demo-loader-eye-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">
 <rect width="100" height="100" fill="white"/>
@@ -85,53 +100,77 @@
       </details>
       <p id="announcement" class="sr-only" role="status" aria-live="polite"></p>
     </div>
+
+    </div>
   </section>
-  <div class="wrap xetlo-motion" id="xetlo-motion" role="region" aria-label="Deposit integrity in motion">
+<section class="section wrap start-section" id="start-testing"><div class="section-heading"><div><p class="eyebrow">Get started</p><h2>From example to your own app.</h2></div><p>Run the included tests first. Connect an isolated test version of your app when you’re ready.</p></div>
+  <div class="xetlo-motion" id="xetlo-motion" role="region" aria-label="How to use Xetlo: three-step walkthrough">
     <figure class="xetlo-motion-frame">
-      <img src="media/xetlo/static.webp" width="1088" height="640" loading="lazy" decoding="async" alt="One Stellar transaction, two operations. Hash-based simulated customer credit misses 0.93 USDC; operation-ID crediting records 103.48 USDC.">
-      <video width="1088" height="640" autoplay muted loop playsinline preload="none" poster="media/xetlo/poster.webp" aria-hidden="true"></video>
+      <img src="media/xetlo/azure-static.webp" width="1088" height="640" loading="lazy" decoding="async" alt="Three ways to use Xetlo: try the demo, download the local toolkit, or test your own isolated application through a local adapter or staging endpoint.">
+      <video width="1088" height="640" autoplay muted loop playsinline preload="none" poster="media/xetlo/azure-poster.webp" aria-hidden="true"></video>
     </figure>
-    <button class="button secondary xetlo-motion-control" type="button" hidden>Pause animation</button>
+    <div class="xetlo-motion-footer"><span>20-second walkthrough · silent by default</span><button class="button secondary xetlo-motion-control" type="button" hidden>Pause animation</button></div>
   </div>
-  <div class="wrap condition-grid">
-    <div><strong id="statFixtures">12/12</strong><span>Reference fixtures pass</span></div>
-    <div><strong id="statNegative">11/12</strong><span>Hash-only adapter passes</span></div>
-    <div><strong>Recorded entries</strong><span>Verdicts from the local journal</span></div>
-  </div>
+</section>  <section class="section wrap local-section" id="local" aria-labelledby="localTitle">
+    <div class="local-panel">
+      <div class="local-text"><p class="eyebrow">01 / Run the toolkit</p><h2 id="localTitle">Run your first test.</h2><ol class="quicksteps"><li><strong>Download and extract.</strong> Install Node.js 22+ if needed. No extra dependencies are required.</li><li><strong>Open your terminal in the folder.</strong> Run the demo command to see an expected failure and passing reference.</li><li><strong>Run the test suite.</strong> Review the twelve independent test cases, before connecting your own app.</li></ol>
+        <div class="local-actions"><a class="button primary" href="xetlo-source.zip" download="xetlo-source.zip">Download toolkit</a></div>
+        <p class="small muted">Open source · MIT license · v0.4.2</p>
+      </div>
+      <div class="terminal"><div class="terminal-head"><span>Terminal</span><button id="copyCommand" type="button" class="button terminal-copy">Copy demo command</button></div>
+        <pre><code><span># 1. See the product work</span>
+node check.js --demo
+
+<span># 2. Run all twelve tests</span>
+node check.js
+
+<span># Verify the toolkit itself</span>
+node --test
+
+<span># Open the local browser interface</span>
+node scripts/serve.js
+
+<span># Test your own local adapter</span>
+node check.js --adapter ./my-adapter.js</code></pre>
+        <p>Demo exits 0 when the reference passes and the expected faulty-adapter failure is detected. Negative-control checks exit 1.</p>
+      </div>
+    </div>
+  </section>
+<section class="section wrap integration-section" id="integration" aria-labelledby="integrationTitle"><div class="section-heading"><div><p class="eyebrow">02 / Connect a test version of your app</p><h2 id="integrationTitle">Test your own app.</h2></div><p>Two ways to check your app’s recorded credits. Use disposable test data, never production.</p></div><div class="route-grid"><article><p class="eyebrow">Recommended for developers</p><h3>Local adapter</h3><p>Write a small Node.js bridge that passes payment events to your test handler and records its actual credits in Xetlo's journal.</p><code>node check.js --adapter ./my-adapter.js</code><a class="button primary" href="https://github.com/miretti67/xetlo#adapter-interface-recorded-entries-not-claimed-outcomes">Read adapter guide ↗</a></article><article><p class="eyebrow">Alternative · staging</p><h3>Browser test endpoint</h3><p>Implement the proposed HTTP test interface in a disposable staging app. Xetlo sends synthetic deposits, retries one, and reads the credits it reports.</p><p class="small muted">No automatic connection to production. Your test endpoint must implement the required interface.</p><a class="button secondary" href="#connect">Open staging test →</a></article></div></section><details class="wrap doc-fold" data-doc><summary><strong>Browser staging test</strong><span>Sample handler and test endpoint</span></summary>
   <section class="section wrap tool-section" id="connect" aria-labelledby="connectTitle">
     <div class="section-heading">
-      <div><p class="eyebrow">Connect</p><h2 id="connectTitle">Test the code that turns a payment into a credit.</h2></div>
-      <p>Send two synthetic payments with the same transaction hash, then resend the first unchanged. A passing handler reports exactly two matching credits.</p>
+      <div><p class="eyebrow">Browser staging test</p><h2 id="connectTitle">Test your app through an endpoint.</h2></div>
+      <p>Xetlo sends two different synthetic payments, repeats the first, then reads the credits your test endpoint returns. It checks that exactly two correct credits were recorded.</p>
     </div>
     <div class="evidence-card connect-grid">
       <div class="sample-controls">
-        <div class="tool-line"><h3>Sample handler</h3><span class="tag">In-browser demo</span></div>
+        <div class="tool-line"><h3>Try a built-in test handler</h3><span class="tag">In-browser demo</span></div>
         <div class="segmented" role="group" aria-label="Sample handler mode">
           <button type="button" data-sample="correct" aria-pressed="true">Correct</button>
           <button type="button" data-sample="faulty" aria-pressed="false">Faulty</button>
           <button type="button" data-sample="blind" aria-pressed="false">Blind</button>
         </div>
-        <p class="small muted">Correct uses operation IDs. Faulty uses the shared hash. Blind credits every delivery.</p>
-        <div class="retry-flow" aria-label="Delivery sequence"><span>Op 1</span> → <span>Op 2</span> → <span>Retry 1</span> → <span>Read</span></div>
-        <button type="button" class="button primary" id="trySample">Try the sample handler</button>
+        <p class="small muted">Correct credits both payments once. Faulty skips the second payment. Blind credits the retry a second time.</p>
+        <div class="retry-flow" aria-label="Delivery sequence"><span>Payment 1</span> → <span>Payment 2</span> → <span>Repeat 1</span> → <span>Check credits</span></div>
+        <button type="button" class="button primary" id="trySample">Run sample test</button>
       </div>
       <form id="stagingForm" novalidate>
-        <label for="baseUrl"><strong>Staging base URL</strong> <span class="tag">proposed HTTP adapter</span></label>
+        <label for="baseUrl"><strong>Your test endpoint</strong> <span class="tag">proposed HTTP adapter</span></label>
         <input id="baseUrl" type="url" class="tool-input" placeholder="https://staging.example.com" autocomplete="off" spellcheck="false" required aria-describedby="safety">
         <p class="small muted" id="safety">Disposable staging only. Never use production or paste secrets or API keys. Synthetic testnet amounts only. Each run_id isolates the test credits.</p>
         <label class="check-line"><input id="stagingConsent" type="checkbox" required autocomplete="off">This is a staging/test endpoint, not production</label>
-        <button type="submit" class="button secondary" id="sendStaging">Check staging endpoint</button>
+        <button type="submit" class="button secondary" id="sendStaging">Run staging test</button>
       </form>
       <div class="credit-panel" id="creditPanel" tabindex="-1">
         <div role="status" aria-live="polite" id="checkStatus"></div>
         <div id="comparison"></div>
         <details class="tool-details" id="trace" hidden>
-          <summary>Inspect requests and responses</summary>
+          <summary>View test request details</summary>
           <div id="payloads"></div>
         </details>
       </div>
       <details class="tool-details" id="nodeExample">
-        <summary>Run the Node.js sample handler locally</summary>
+        <summary>Set up a local example endpoint</summary>
         <p class="small muted">Save as <code>sample-handler.cjs</code> and run <code>node sample-handler.cjs</code> with Node.js 22+. Enter <code>http://127.0.0.1:3000</code> above. This disposable example stores credits in memory until stopped.</p>
         <div class="terminal">
           <div class="terminal-head">sample-handler.cjs<button id="copyHandler" type="button" class="button terminal-copy">Copy code</button></div>
@@ -142,13 +181,35 @@
       </details>
     </div>
   </section>
+
+</details>  <section class="section wrap tech-index" id="technical" aria-labelledby="technicalTitle"><div class="section-heading"><div><p class="eyebrow">Documentation</p><h2 id="technicalTitle">Evidence and developer docs.</h2></div><p>Inspect real Stellar payment records, reference tests and integration guides.</p></div></section><details class="wrap doc-fold" data-doc><summary><strong>Reference test suite</strong><span>Explore all 12 cases</span></summary>
+  <div class="condition-grid">
+    <div><strong id="statFixtures">12/12</strong><span>Reference test cases pass</span></div>
+    <div><strong id="statNegative">11/12</strong><span>Cases pass for the deliberately faulty example</span></div>
+    <div><strong>Evidence-based</strong><span>Results come from recorded test credits</span></div>
+  </div>
+  <section class="section wrap" id="coverage" aria-labelledby="coverageTitle">
+    <div class="section-heading"><div><p class="eyebrow">Reference test suite</p><h2 id="coverageTitle">What the twelve tests check.</h2></div><p>Explore the independent test cases and compare what should happen with what each adapter actually records.</p></div>
+    <div class="coverage-top">
+      <div class="segmented cover-segment" role="group" aria-label="Coverage adapter"><button type="button" data-coverage="reference" aria-pressed="true">Reference <span id="refCount">12/12</span></button><button type="button" data-coverage="negative" aria-pressed="false">Faulty example <span id="badCount">11/12</span></button></div>
+      <p class="small muted">Independent local fixtures · <span id="coverageSummary">12 passed</span></p>
+    </div>
+    <div class="case-groups" id="caseGroups"></div>
+    <div class="inspector" id="inspector" aria-live="polite">
+      <div class="inspector-top"><div><p class="panel-kicker" id="caseGroup">Protect</p><h3 id="caseTitle">Two operations / one hash</h3></div><span class="verdict pass" id="caseVerdict">Passed</span></div>
+      <div class="inspector-grid"><div><h4>Expected credits and decisions</h4><div id="caseExpected" class="entry-list"></div></div><div><h4>Recorded credits and decisions</h4><div id="caseActual" class="entry-list"></div></div></div>
+      <div class="case-reasons"><span class="small muted">Reason codes</span><div id="caseReasons"></div></div>
+    </div>
+  </section>
+
+</details><details class="wrap doc-fold" data-doc><summary><strong>Payment evidence</strong><span>Read-only transaction and operation details</span></summary>
   <section class="section wrap" id="evidence" aria-labelledby="evidenceTitle">
     <div class="section-heading">
-      <div><p class="eyebrow">Verifiable evidence</p><h2 id="evidenceTitle">Two operations are real. The credit is a separate test.</h2></div>
-      <p>Verify the payment operations on Stellar, then compare them with the simulated credits from the hero replay.</p>
+      <div><p class="eyebrow">Verifiable evidence</p><h2 id="evidenceTitle">Verify the payments on Stellar.</h2></div>
+      <p>These records prove that the payment operations exist on-chain. The customer credits in the demo are simulated, not the actual recipient’s internal balance.</p>
     </div>
     <div class="evidence-card">
-      <div class="evidence-heading"><div><p class="eyebrow">On-chain evidence</p><span class="tag verified" id="evidenceNetwork">Verified testnet data</span><h3 id="evidenceAsset">Two native XLM payments</h3><p class="muted small" id="evidenceDate"></p></div><div class="evidence-links"><a class="button secondary" id="horizonLink" target="_blank" rel="noopener noreferrer">Horizon records</a><a class="button secondary" id="explorerLink" target="_blank" rel="noopener noreferrer">Stellar Expert</a></div></div>
+      <div class="evidence-heading"><div><p class="eyebrow">On-chain evidence</p><span class="tag verified" id="evidenceNetwork">Verified public-network data</span><h3 id="evidenceAsset">Two Circle USDC payments</h3><p class="muted small" id="evidenceDate"></p></div><div class="evidence-links"><a class="button secondary" id="horizonLink" target="_blank" rel="noopener noreferrer">View Horizon records</a><a class="button secondary" id="explorerLink" target="_blank" rel="noopener noreferrer">View on Stellar Expert</a></div></div>
       <div class="hash-field"><div><span class="small muted">Transaction hash</span><code id="txHash"></code></div><button type="button" class="button secondary copy" id="copyHash" aria-label="Copy transaction hash">Copy</button></div>
       <div class="evidence-grid">
         <div><span class="small muted">Asset and exact issuer</span><strong id="issuerAsset"></strong><code id="issuer"></code></div>
@@ -160,63 +221,29 @@
     <div class="credit-evidence" aria-labelledby="simTitle">
       <div><p class="eyebrow">Local replay · Simulated credit</p><h3 id="simTitle">Customer A</h3>
         <p id="creditEvidence" class="small"></p></div>
-      <a href="#replay" class="button secondary">Compare replay rules</a>
+      <a href="#replay" class="button secondary">Back to demo</a>
     </div>
     <div class="evidence-tools"><a href="#import">Import via Horizon</a><a href="#soroban">Supplemental Soroban evidence</a></div>
   </section>
+
+</details><details class="wrap doc-fold" data-doc><summary><strong>Transaction import</strong><span>Requires local Node server</span></summary>
   <section class="section wrap import-section" id="import" aria-labelledby="importTitle">
-    <div class="section-heading"><div><p class="eyebrow">Horizon lookup · Local Node server only</p><h2 id="importTitle">Import a transaction.</h2></div><p>Look up a real transaction with exactly two successful standard payments to one destination in the same asset. The replay uses a synthetic customer.</p></div>
+    <div class="section-heading"><div><p class="eyebrow">Horizon lookup · Local Node server only</p><h2 id="importTitle">Use a different Stellar payment example.</h2></div><p>Look up a real transaction with exactly two successful standard payments to one destination in the same asset. The replay uses a synthetic customer.</p></div>
     <div class="import-box">
       <form id="importForm" novalidate class="import-form">
         <label><span>Network</span><select id="importNetwork"><option value="testnet">Testnet</option><option value="public">Public (read-only)</option></select></label>
         <label class="hash-input"><span>Transaction hash</span><input id="importHash" placeholder="64 hexadecimal characters" required autocomplete="off" spellcheck="false" pattern="[0-9a-fA-F]{64}"></label>
-        <button id="importFetch" class="button primary" type="submit">Fetch operations</button>
+        <button id="importFetch" class="button primary" type="submit">Find payments</button>
       </form>
       <div id="importMessage" class="small muted" role="status" aria-live="polite">Run the local server to import native XLM or configured public-network USDC payments. No signing or submission.</div>
-      <div id="importPreview" class="import-preview" hidden><div id="importDetails"></div><button type="button" class="button primary" id="importReplay">Replay imported example</button></div>
+      <div id="importPreview" class="import-preview" hidden><div id="importDetails"></div><button type="button" class="button primary" id="importReplay">Test this example</button></div>
     </div>
   </section>
-  <section class="section wrap" id="coverage" aria-labelledby="coverageTitle">
-    <div class="section-heading"><div><p class="eyebrow">Regression coverage</p><h2 id="coverageTitle">Three ways a deposit can go wrong. Twelve cases.</h2></div><p>Identify the customer, validate the payment and protect against duplicate credits. Select Hash-only to see which case fails.</p></div>
-    <div class="coverage-top">
-      <div class="segmented cover-segment" role="group" aria-label="Coverage adapter"><button type="button" data-coverage="reference" aria-pressed="true">Reference <span id="refCount">12/12</span></button><button type="button" data-coverage="negative" aria-pressed="false">Hash-only <span id="badCount">11/12</span></button></div>
-      <p class="small muted">Independent local fixtures · <span id="coverageSummary">12 passed</span></p>
-    </div>
-    <div class="case-groups" id="caseGroups"></div>
-    <div class="inspector" id="inspector" aria-live="polite">
-      <div class="inspector-top"><div><p class="panel-kicker" id="caseGroup">Protect</p><h3 id="caseTitle">Two operations / one hash</h3></div><span class="verdict pass" id="caseVerdict">Passed</span></div>
-      <div class="inspector-grid"><div><h4>Expected actions</h4><div id="caseExpected" class="entry-list"></div></div><div><h4>Recorded actions</h4><div id="caseActual" class="entry-list"></div></div></div>
-      <div class="case-reasons"><span class="small muted">Reason codes</span><div id="caseReasons"></div></div>
-    </div>
-  </section>
-  <section class="section wrap local-section" id="local" aria-labelledby="localTitle">
-    <div class="local-panel">
-      <div class="local-text"><p class="eyebrow">Local quickstart</p><h2 id="localTitle">Run the reference checks. Then test your own adapter.</h2><p>Download and extract the source. With Node.js 22+, launch the reference checks or the comparison without installing packages.</p>
-        <div class="local-actions"><a class="button secondary" href="xetlo-source.zip" download="xetlo-source.zip">Download source ZIP</a></div>
-        <div class="connect"><h3><a class="example-link" href="#connect">Connect your app</a></h3><p>Use the local journal interface with disposable records, or try the proposed HTTP adapter with your staging app. No keys or real funds are needed.</p></div>
-      </div>
-      <div class="terminal"><div class="terminal-head"><span>Terminal</span><button id="copyCommand" type="button" class="button terminal-copy">Copy demo</button></div>
-        <pre><code><span># Run the quick comparison</span>
-node check.js --demo
 
-<span># Run all twelve checks</span>
-node check.js
-
-<span># Run automated tests</span>
-node --test
-
-<span># Open the local browser demo</span>
-node scripts/serve.js
-
-<span># Test your disposable adapter</span>
-node check.js --adapter ./my-adapter.js</code></pre>
-        <p>Demo exits 0 when the reference passes and the expected faulty-adapter failure is detected. Negative-control checks exit 1.</p>
-      </div>
-    </div>
-  </section>
+</details><details class="wrap doc-fold" data-doc><summary><strong>Contract events</strong><span>Supplemental Soroban demo counters and events</span></summary>
   <section class="section wrap tool-section" id="soroban" aria-labelledby="eventTitle">
     <div class="section-heading">
-      <div><p class="eyebrow">Supplemental evidence · Testnet</p><h2 id="eventTitle">Soroban demo counters</h2></div>
+      <div><p class="eyebrow">Supplemental evidence · Testnet</p><h2 id="eventTitle">Optional: read Stellar contract events.</h2></div>
       <p>This separate example records counters. No tokens move. Events cannot prove a customer credit or full contract correctness.</p>
     </div>
     <div class="evidence-card">
@@ -226,14 +253,14 @@ node check.js --adapter ./my-adapter.js</code></pre>
         <p class="small muted">Saved receipt · 125 + 75 = 200 demo units. Live checks depend on network access and RPC history.</p>
         <div id="receipt"></div>
         <p id="depositStatus" role="status"></p>
-        <button class="button primary" id="refreshDeposits" disabled>Check live testnet RPC</button> · <a href="deposits.json">Raw RPC record</a>
+        <button class="button primary" id="refreshDeposits" disabled>Verify saved testnet event</button> · <a href="deposits.json">Raw RPC record</a>
       </article>
       <h3>Explore another contract</h3>
       <form id="eventForm" novalidate>
         <label for="contract"><strong>Contract ID</strong></label>
         <div class="tool-line">
           <input id="contract" class="tool-input" placeholder="C…" required autocomplete="off" spellcheck="false">
-          <button class="button primary" type="submit" id="fetchEvents">Read events</button>
+          <button class="button primary" type="submit" id="fetchEvents">Read contract events</button>
         </div>
         <label class="check-line"><input id="transfers" type="checkbox" checked>Only four-topic transfer events</label>
         <p class="small muted"><button class="example-link" id="useNative" type="button">Use native XLM example</button> · Stellar Asset Contract on testnet. Reads the last 100 ledgers. Values use raw contract units.</p>
@@ -243,8 +270,10 @@ node check.js --adapter ./my-adapter.js</code></pre>
       <button class="button secondary" id="moreEvents" type="button" hidden>Load more events</button>
     </div>
   </section>
+
+</details><div class="wrap doc-source"><a href="https://github.com/miretti67/xetlo"><span><strong>Source &amp; integration guide</strong><small>Read the open-source project on GitHub</small></span><i class="doc-chevron" aria-hidden="true">›</i></a></div>
 </main>
-<footer class="footer wrap"><span>Xetlo v0.4.2 · Payment-integrity testing</span><span>Non-custodial testing. A passing check cannot guarantee production behavior.</span></footer>
+<footer class="footer wrap"><span>Xetlo v0.4.2 · Deposit integrity for Stellar</span><span>Local testing only. A passing test is not a guarantee of production behavior.</span></footer>
 <noscript><div class="wrap warning">JavaScript is required to inspect the replay. The local CLI remains available in the source ZIP.</div></noscript>
 </body>
 </html>
