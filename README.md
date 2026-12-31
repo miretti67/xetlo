@@ -1,38 +1,65 @@
-# Xetlo v0.4.2
+# Xetlo
 
-## Judges start here · 60 seconds
+**Catch Stellar deposit crediting bugs before release.**
 
-[Live demo — Vercel (primary)](https://xetlo.vercel.app/) · [Judge demo video](https://github.com/miretti67/xetlo/releases/download/v0.4.2/xetlo-judge-demo.mp4) · [Fallback demo](https://xetlo.elijah-isiom-7304.chatgpt.site/) · [Repository](https://github.com/miretti67/xetlo) · [Testnet transaction](https://stellar.expert/explorer/testnet/tx/acddeff624bcca215984d2016b92eaeebb4d734d472fb3463a5222ad0ce63856)
+Xetlo is an open-source testing toolkit for developers building Stellar wallets, fintech apps and payment products. It checks the application's own crediting logic after payment arrival, not the payment network itself.
 
-The Vercel link above is the primary published v0.4.2 demo. To run it locally instead, use the supplied build. With Node.js 22+ run `node scripts/serve.js` and open http://127.0.0.1:4173/.
+Payment detection is only the first step. An app still has to identify the customer, credit the correct amount and asset, and avoid counting a payment twice. A successful Stellar transaction cannot establish that the app's internal customer balance is correct.
 
-1. **0–15 seconds** — Replay the [recorded payments](evidence/testnet.json). A hash-only rule skips 0.93 XLM. Switch to operation ID to see 102.55 + 0.93 = 103.48 XLM. Customer credits are simulated.
-2. **15–40 seconds** — Open Connect. Run Correct, Faulty and Blind. Inspect three synthetic deliveries (1, 2, 1) and one credits lookup. The expected two rows stay fixed.
-3. **40–60 seconds** — Compare the independent [SQLite pass](proof/PASS.png) and [amount failure](proof/FAIL.png). Run `node check.js --demo` for the offline comparison and `node --test` for the suite.
+[Live demo](https://xetlo.vercel.app/) · [Try the replay](https://xetlo.vercel.app/#demo) · [Download toolkit](https://xetlo.vercel.app/xetlo-source.zip) · [MIT license](LICENSE)
 
-**One Stellar transaction. Two payments. Did your app credit both?**
+## Try Xetlo in 60 seconds
 
-Xetlo is the payment-integrity testing layer between Stellar payments and customer balances. It checks whether the right customer gets the right amount exactly once. The same Stellar transaction hash may identify more than one payment operation. Treating a transaction hash as a unique deposit can silently skip legitimate credits.
+1. Open the [Public USDC replay](https://xetlo.vercel.app/#demo). Two successful payment operations share a transaction hash. A faulty rule records 102.55 USDC; 0.93 USDC is missing from the simulated balance. Choose **Operation ID** to see the full 103.48 USDC. **Reset replay** restores the default example.
+2. Inspect [the real public payment records](https://stellar.expert/explorer/public/tx/716696d9565e3d993f35c90078128022ec1a97d406faf97a1d911f07df597011). Select Testnet XLM separately for [the project-created Stellar testnet proof](https://stellar.expert/explorer/testnet/tx/acddeff624bcca215984d2016b92eaeebb4d734d472fb3463a5222ad0ce63856). The customer credits in both examples are simulated.
+3. In **Docs**, open Reference test suite to inspect 12 cases or Browser staging test to run Correct, Faulty and Blind. The built-in Connect sample sends two synthetic XLM payment events and repeats the first. The expected result is two credits.
+4. Reproduce locally with the commands below, then compare the [independent SQLite pass](proof/PASS.png) and [wrong-amount failure](proof/FAIL.png).
 
-[Review and reproduction guide](REVIEW.md)
+![Xetlo replay with a simulated missing USDC credit and explicit reset](artifacts/screenshots/replay-accessibility-desktop.png)
 
-![Xetlo v0.4.2 sample verdict](artifacts/screenshots/connect-desktop-light.png)
+## Run it locally
+
+Requires Node.js 22 or newer. Clone this repository or extract the toolkit ZIP, then open the project directory. There is no package installation, API key or wallet setup required for the bundled tests.
+
+```sh
+node check.js --demo
+node check.js
+npm test
+node scripts/serve.js
+```
+
+Open http://127.0.0.1:4173/ for the interactive local demo.
+
+- `node check.js --demo` reproduces the reference result and the expected negative-control failure. A successful demo exits 0.
+- `node check.js` runs all 12 reference cases.
+- `npm test` runs the 95 automated assertions.
+- `node scripts/serve.js` starts the local web interface.
+
+**Verified in this revision:** 95/95 automated tests passed, 12/12 reference cases passed and the deliberately faulty hash-only adapter failed the expected case. See the [test log](proof/tests.log), [build report](proof/build.log) and [review guide](REVIEW.md). The built-in Connect fixture has reproducible inputs and outcomes; actual staging runs use fresh identifiers to isolate credits.
+
+## What gets tested
+
+The toolkit compares expected results with the credit records produced by a local adapter or reported by a disposable staging endpoint. It reports missing, duplicate, misattributed or incorrect credits using the operation ID, customer, amount and asset. Matching the total alone is insufficient.
+
+A local handler test records entries in a disposable journal. The optional browser staging check requires the app to implement the documented test HTTP interface. It checks sequential synthetic delivery, not production reliability or an independent live integration. See [the local adapter interface](#adapter-interface-recorded-entries-not-claimed-outcomes) and [staging HTTP interface](#proposed-http-adapter-interface) to connect a test handler.
+
+The payment evidence is real, the example customer balances and staging events are simulated, and no real funds move during testing. Xetlo does not replace payment infrastructure or guarantee production accounting correctness.
 
 ## Review the flow
 
-Start with `node scripts/serve.js` and visit http://127.0.0.1:4173/. The page opens on a real testnet transaction. The simulated hash-only handler skips 0.93 XLM. **Switch to operation ID** credits both operations for 103.48 XLM. **Try replay** toggles the rule. Evidence shows the payment records and simulated credit in separate panels.
+Start with `node scripts/serve.js` and visit http://127.0.0.1:4173/. The page opens on recorded Public USDC payments. The simulated hash-only handler skips 0.93 USDC. Choose **Operation ID** to credit both operations for 103.48 USDC. **Reset replay** returns to Public USDC and the transaction-hash rule. Select Testnet XLM separately for the project-created testnet proof. Evidence shows the payment records and simulated credit in separate panels.
 
 The bundled payments are recorded Horizon data. The working Horizon import and live Soroban preview make read-only queries. The deposit-handler test uses synthetic payments. The browser sample and localhost Node.js handler work today. A team's staging app must implement the proposed HTTP interface before Xetlo can check its reported credits.
 
 ## Connect your app
 
-Run `node scripts/serve.js` and open http://127.0.0.1:4173/#connect. No install or keys needed. **Try the sample handler** runs an in-browser demo. Correct stores each operation once (PASS). Faulty deduplicates by transaction hash and skips 0.93 XLM (FAIL). Blind appends all deliveries and duplicates operation 1 (FAIL). Expand the inspector to see three POSTs and one GET with their responses.
+Run `node scripts/serve.js` and open http://127.0.0.1:4173/#connect. No install or keys needed. **Run sample test** runs an in-browser demo with fixed synthetic fixture connect-v1. Repeating the same sample produces identical inputs and results; real staging requests retain fresh identifiers. Correct stores each operation once (PASS). Faulty deduplicates by transaction hash and skips 0.93 XLM (FAIL). Blind appends all deliveries and duplicates operation 1 (FAIL). Expand the inspector to see three POSTs and one GET with their responses.
 
 For a real HTTP round trip, start `node sample-handler.cjs` in a second terminal. Use `http://127.0.0.1:3000` and check the staging confirmation. The copyable Node.js example is generated from [sample-handler.cjs](sample-handler.cjs). It keeps disposable records in memory until stopped. The marked faulty alternative uses `tx_hash` as the key. Set XETLO_ORIGIN to your exact page origin if different. Use only disposable endpoints and synthetic data. Never enter production URLs, secrets or API keys. Remote URLs require HTTPS. Plain HTTP is limited to localhost and 127.0.0.1.
 
 ### Proposed HTTP adapter interface
 
-1. The browser creates a fresh random run_id and tx_hash, then sends three sequential JSON POSTs to `{base}/test/deposit-event`. They share the hash and customer. The second has a distinct operation_id and amount "0.93". The third repeats the first byte for byte, including run_id and operation_id. A key of (run_id, operation_id) isolates repeated runs. The first body has this shape.
+1. For a staging check, the browser creates a fresh random run_id and tx_hash, then sends three sequential JSON POSTs to `{base}/test/deposit-event`. They share the hash and customer. The second has a distinct operation_id and amount "0.93". The third repeats the first byte for byte, including run_id and operation_id. A key of (run_id, operation_id) isolates repeated runs. The first body has this shape.
 
 ```json
 {"run_id":"<random run>","tx_hash":"<64 hex characters>","operation_id":"<decimal ID>","customer_ref":"customer-42","amount":"102.55","asset_code":"XLM","asset_issuer":null,"memo":"customer-42","network":"testnet","synthetic":true}
@@ -55,11 +82,11 @@ Run `npm run build` and `npm test` from the extracted project with Node.js 22+. 
 
 ### Optional browser regression checks
 
-Start the site and Node sample in two terminals using the commands above. With Python Playwright and Chromium available, run `python3 scripts/browser-check.py`. Add `--live` to check both networks and load two pages of testnet events. Live checks need connectivity, the original transaction within Horizon history and recent transfers. Testnet resets may change those conditions. The regular Node suite has no package dependencies.
+Start the site and Node sample in two terminals using the commands above. With Python Playwright and Chromium available, run `python3 scripts/browser-check.py`. Add `--live` to check both networks and load two pages of testnet events. Live checks need connectivity, the original transaction within Horizon history and recent transfers. Testnet resets may change those conditions. The regular Node suite has no package dependencies. For the accessibility regression checks, optionally install Python Playwright and Chromium, then run `python3 scripts/accessibility-check.py`. Pass `--chromium /path/to/chromium` when using a system browser. This checks actual browser touch targets, both themes, reset behavior, deterministic samples, motion recovery and missing media/data fallbacks locally.
 
 If ports are occupied, run the site with `node scripts/serve.js --port 4174` and the sample with `XETLO_PORT=3001 XETLO_ORIGIN=http://127.0.0.1:4174 node sample-handler.cjs`. Pass `--port 4174 --sample-port 3001` to the browser check.
 
-## Try it now
+## CLI behavior
 
 Requires Node.js 22 or newer. Extract the ZIP and open its project root.
 
@@ -92,7 +119,7 @@ The bundled replay, fixtures and in-browser sample work offline at `web/index.ht
 
 ## Verified on-chain evidence
 
-### Featured: project-created Stellar testnet transaction
+### Project-created Stellar testnet transaction
 
 - Network: **Testnet**. Recipient and source accounts were funded with free Friendbot testnet XLM; the proof used no mainnet or real funds.
 - Hash: `acddeff624bcca215984d2016b92eaeebb4d734d472fb3463a5222ad0ce63856`
@@ -134,7 +161,7 @@ On-chain evidence confirms successful network payment operations, not any recipi
 | Protect | 9. Two operations / one hash | Two credits totaling 103.48 USDC |
 | Protect | 10. Repeated delivery | One 50 USDC credit, second delivery duplicate |
 
-The reference passes all twelve; the negative control fails only case 9. Case 4 and 5 now deliver both similar references rather than just one. The featured testnet proof is a separate variant of case 9, not a thirteenth fixture. Amount arithmetic is integer ten-millionths via BigInt. Exact decimal strings and exact asset issuer matter, not the aggregate alone.
+The reference passes all twelve; the negative control fails only case 9. Case 4 and 5 now deliver both similar references rather than just one. The testnet proof is a separate variant of case 9, not a thirteenth fixture. Amount arithmetic is integer ten-millionths via BigInt. Exact decimal strings and exact asset issuer matter, not the aggregate alone.
 
 ## Adapter interface: recorded entries, not claimed outcomes
 
@@ -181,12 +208,11 @@ This is an off-chain **deposit-handler replay**, not an on-chain replay or signi
 - `web/report-data.js`: generated by the runner from journal evidence. The replay model refuses inconsistent passing reports.
 - `web/replay-model.js`: one model drives verdict, credits, missing total and operation states.
 - `evidence/reference-report.json` and `evidence/negative-report.json`: exact machine-readable reports.
-- `artifacts/screenshots/` contains current captures. The five views are hero, connect, evidence, coverage and local. Each has a desktop and mobile PNG for each theme.
+- `artifacts/screenshots/` contains earlier v0.4.2 captures of hero, connect, evidence, coverage and local, plus the updated replay capture for this revision.
 - `evidence/QA.md`: QA report and scope; adjacent text logs record test and CLI results.
-- `BUIDL.md`: drafted submission copy, not submitted.
 - `web/xetlo-source.zip`: local source download with screenshots. The inner ZIP excludes itself. After extracting that download, run `python3 scripts/pack-source.py` to enable the download link again.
 
-## Honest scope
+## Scope and limitations
 
 Local MVP for incoming Stellar deposits. No hosted integration, production listener, key management, custody or real balance processing. Independent team integration is unproven. The reference uses an in-memory journal; it does not establish database transaction durability, concurrent redeliveries, crash recovery, production readiness, or authenticity of external audit data. You must bridge actual application postings rather than synthesize observations from input fixtures. Local adapter code is trusted and runs with the Node process's permissions; do not run unknown adapters or attach a production store. No real customer data or credentials are required. A passing regression suite does not prove that a production crediting pipeline is correct.
 

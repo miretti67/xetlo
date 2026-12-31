@@ -1,0 +1,208 @@
+{
+  "360": {
+    "width": 360,
+    "touch": true,
+    "light_dark": "pass",
+    "intro_pause": "pass",
+    "replay_reset": "pass",
+    "connect_repeat_and_reset": "pass",
+    "no_overflow": "pass",
+    "tap_sizes": {
+      "#themeToggle": [
+        44,
+        44
+      ],
+      "#resetReplay": [
+        126,
+        44
+      ],
+      "[data-mode=\"hash\"]": [
+        140,
+        44
+      ],
+      "[data-mode=\"operation\"]": [
+        140,
+        44
+      ],
+      "#replayIntro": [
+        145,
+        44
+      ],
+      "#pauseIntro": [
+        145,
+        44
+      ],
+      "#trySample": [
+        151,
+        44
+      ],
+      "#resetSample": [
+        133,
+        44
+      ],
+      ".walkthrough-steps a": [
+        328,
+        123.5
+      ],
+      ".demo-evidence": [
+        248,
+        44
+      ]
+    }
+  },
+  "390": {
+    "width": 390,
+    "touch": true,
+    "light_dark": "pass",
+    "intro_pause": "pass",
+    "replay_reset": "pass",
+    "connect_repeat_and_reset": "pass",
+    "no_overflow": "pass",
+    "tap_sizes": {
+      "#themeToggle": [
+        44,
+        44
+      ],
+      "#resetReplay": [
+        126,
+        44
+      ],
+      "[data-mode=\"hash\"]": [
+        155,
+        44
+      ],
+      "[data-mode=\"operation\"]": [
+        155,
+        44
+      ],
+      "#replayIntro": [
+        160,
+        44
+      ],
+      "#pauseIntro": [
+        160,
+        44
+      ],
+      "#trySample": [
+        151,
+        44
+      ],
+      "#resetSample": [
+        133,
+        44
+      ],
+      ".walkthrough-steps a": [
+        358,
+        102.8
+      ],
+      ".demo-evidence": [
+        248,
+        44
+      ]
+    }
+  },
+  "430": {
+    "width": 430,
+    "touch": true,
+    "light_dark": "pass",
+    "intro_pause": "pass",
+    "replay_reset": "pass",
+    "connect_repeat_and_reset": "pass",
+    "no_overflow": "pass",
+    "tap_sizes": {
+      "#themeToggle": [
+        44,
+        44
+      ],
+      "#resetReplay": [
+        126,
+        44
+      ],
+      "[data-mode=\"hash\"]": [
+        175,
+        44
+      ],
+      "[data-mode=\"operation\"]": [
+        175,
+        44
+      ],
+      "#replayIntro": [
+        180,
+        44
+      ],
+      "#pauseIntro": [
+        180,
+        44
+      ],
+      "#trySample": [
+        151,
+        44
+      ],
+      "#resetSample": [
+        133,
+        44
+      ],
+      ".walkthrough-steps a": [
+        398,
+        102.8
+      ],
+      ".demo-evidence": [
+        248,
+        44
+      ]
+    }
+  },
+  "1440": {
+    "width": 1440,
+    "touch": false,
+    "light_dark": "pass",
+    "intro_pause": "pass",
+    "replay_reset": "pass",
+    "connect_repeat_and_reset": "pass",
+    "no_overflow": "pass",
+    "tap_sizes": {
+      "#themeToggle": [
+        88,
+        44
+      ],
+      "#resetReplay": [
+        126,
+        44
+      ],
+      "[data-mode=\"hash\"]": [
+        325.5,
+        49.4
+      ],
+      "[data-mode=\"operation\"]": [
+        325.5,
+        49.4
+      ],
+      "#replayIntro": [
+        113,
+        44
+      ],
+      "#pauseIntro": [
+        86,
+        44
+      ],
+      "#trySample": [
+        151,
+        44
+      ],
+      "#resetSample": [
+        133,
+        44
+      ],
+      ".walkthrough-steps a": [
+        356,
+        102.8
+      ],
+      ".demo-evidence": [
+        248,
+        44
+      ]
+    }
+  },
+  "motion": "pause, reduced motion on/off, resume, pause: pass",
+  "fallback": "media blocked, report-data blocked, JS disabled: pass"
+}

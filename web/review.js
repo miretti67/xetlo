@@ -22,11 +22,12 @@
 (() => {
   const visual = document.querySelector('.front-visual');
   const replay = document.querySelector('#replayIntro');
-  if (!visual || !replay || !('IntersectionObserver' in window)) return;
+  const pause = document.querySelector('#pauseIntro');
+  if (!visual || !replay || !pause || !('IntersectionObserver' in window)) return;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   let played = false, timer = null;
   const stop = () => {
-    clearTimeout(timer); visual.classList.remove('intro-playing');
+    clearTimeout(timer); visual.classList.remove('intro-playing'); pause.disabled = true;
   };
   const play = () => {
     stop();
@@ -35,15 +36,17 @@
     // Restart the CSS timeline for an explicit replay.
     void visual.offsetWidth;
     visual.classList.add('intro-playing');
+    pause.disabled = false;
     timer = setTimeout(stop, 2500);
   };
   function supportsMotion() {
-    replay.hidden = reduce.matches;
+    replay.hidden = pause.hidden = reduce.matches;
     if (reduce.matches) stop();
   }
   supportsMotion();
   reduce.addEventListener('change', supportsMotion);
   replay.addEventListener('click', play);
+  pause.addEventListener('click', () => { played = true; stop(); replay.focus({preventScroll:true}); });
   document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
   const observer = new IntersectionObserver(entries => {
     if (played || reduce.matches || document.hidden) return;
@@ -59,7 +62,7 @@
 (() => {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const nav = Array.from(document.querySelectorAll('#navLinks a[href^="#"]'));
-  const anchors = [ ['top', 'top'], ['demo','demo'], ['start-testing','local'], ['technical','technical'] ];
+  const anchors = [ ['top', 'top'], ['demo','demo'], ['start-testing','start-testing'], ['technical','technical'] ];
   let latest, pending = false;
   const active = () => {
     pending=false;

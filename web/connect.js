@@ -17,10 +17,12 @@
   const randomHex = size => Array.from(crypto.getRandomValues(new Uint8Array(size)),
     byte => byte.toString(16).padStart(2, '0')).join('');
 
-  function makeDeposits() {
-    const run_id = randomHex(16);
-    const tx_hash = randomHex(32);
-    const first = BigInt('0x' + randomHex(6)) * 2n + 1n;
+  function makeDeposits({ fixed = false } = {}) {
+    // Only the disposable in-browser sample uses a reproducible fixture.
+    // Staging requests need unique IDs to avoid mixing test ledgers.
+    const run_id = fixed ? '00000000000000000000000000000001' : randomHex(16);
+    const tx_hash = fixed ? '1'.repeat(64) : randomHex(32);
+    const first = fixed ? 283000000000000001n : BigInt('0x' + randomHex(6)) * 2n + 1n;
     const customer_ref = 'customer-42';
     return ['102.55', '0.93'].map((amount, index) => ({
       run_id, tx_hash, operation_id: String(first + BigInt(index)), customer_ref,
@@ -129,7 +131,7 @@
     entry.response = text;
     if (!response.ok) {
       entry.response = text.length > 300 ? text.slice(0, 300) + '…' : text;
-      throw Error('HTTP ' + response.status + ' — ' + (entry.response || 'empty response body'));
+      throw Error('HTTP ' + response.status + ': ' + (entry.response || 'empty response body'));
     }
     if (entry.method === 'POST' && !text.trim()) return;
     try { return JSON.parse(text); } catch { throw Error('Non-JSON response. Expected valid JSON.'); }
@@ -140,7 +142,8 @@
     const trace = [];
     let expected, step = 'Endpoint';
     try {
-      if (['correct', 'faulty', 'blind'].includes(sample)) {
+      const builtIn = ['correct', 'faulty', 'blind'].includes(sample);
+      if (builtIn) {
         base = 'https://sample.invalid';
         fetcher = sampleHandler(sample);
       } else {
@@ -148,7 +151,7 @@
         if (confirmed !== true) throw Error('Confirm this is a staging/test endpoint before sending.');
         if (origin === 'null') throw Error('Start node scripts/serve.js and open the local URL before connecting an endpoint.');
       }
-      expected = makeDeposits();
+      expected = makeDeposits({ fixed: builtIn });
       const id = expected[0].run_id;
       async function send(label, method, path, body) {
         step = label;
@@ -165,7 +168,7 @@
       const actual = normalizeCredits(payload, id);
       return { expected, actual, trace, ...verdict(expected, actual) };
     } catch (error) {
-      return { expected, trace, error: step + ' — ' + error.message };
+      return { expected, trace, error: step + ': ' + error.message };
     }
   }
 

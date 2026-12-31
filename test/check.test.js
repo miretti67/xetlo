@@ -11,13 +11,13 @@ const {fetchProof,replayProof,validateProof}=require('../evidence');
 const {makeServer}=require('../scripts/serve');
 const proof=require('../evidence/testnet.json'),publicProof=require('../evidence/mainnet.json');
 function cli(...args){const child=spawnSync(process.execPath,['check.js',...args],{cwd:resolve(__dirname,'..'),encoding:'utf8',timeout:10000});assert.ifError(child.error);return child;}
-test('P0d — reference passes all 12 independent fixtures; counts from journal',async()=>{
+test('P0d: reference passes all 12 independent fixtures; counts from journal',async()=>{
  const r=await run(good);
  assert.deepEqual([r.total,r.passed,r.failed],[12,12,0]);
  assert.deepEqual(r.results.map(x=>x.actual.count),[1,1,0,2,2,0,0,1,2,1,2,0]);
  assert.deepEqual([...new Set(r.results.map(x=>x.group))].sort(),['Identify','Protect','Validate']);
 });
-test('P0a — faulty hash adapter misses second operation for precise reason',async()=>{
+test('P0a: faulty hash adapter misses second operation for precise reason',async()=>{
  const r=await run(bad),row=r.results[8];
  assert.deepEqual(r.results.filter(x=>!x.pass).map(x=>x.id),[9]);
  assert.deepEqual([row.expected.count,row.actual.count],[2,1]);
@@ -25,13 +25,13 @@ test('P0a — faulty hash adapter misses second operation for precise reason',as
  assert.deepEqual(row.actual.events[1],[{status:'duplicate',operationId:'283661119359664130',reason:'TX_HASH_ALREADY_CREDITED'}]);
  assert.ok(row.reasonCodes.includes('HASH_COLLISION_SKIPPED'));assert.ok(row.reasonCodes.includes('MISSING_CREDIT'));
 });
-test('P0b — correct adapter posts two distinct operation IDs and both amounts',async()=>{
+test('P0b: correct adapter posts two distinct operation IDs and both amounts',async()=>{
  const row=(await run(good)).results[8];
  assert.equal(row.pass,true);assert.equal(row.actual.count,2);
  assert.deepEqual(row.actual.events.flat().map(x=>[x.operationId,x.amount,x.customer,x.status]),[['283661119359664129','102.55','Customer A','credit'],['283661119359664130','0.93','Customer A','credit']]);
  assert.equal(row.actual.totals[0].amount,'103.48');
 });
-test('P0c — repeated delivery records one 50 USDC entry and no additional credit',async()=>{
+test('P0c: repeated delivery records one 50 USDC entry and no additional credit',async()=>{
  const row=(await run(good)).results[9];
  assert.equal(row.pass,true);assert.equal(row.actual.count,1);assert.equal(row.actual.totals[0].amount,'50.00');
  assert.equal(row.actual.events[1][0].reason,'OPERATION_ALREADY_CREDITED');assert.equal(row.actual.events[1][0].status,'duplicate');
@@ -63,15 +63,15 @@ test('decimal math does not use floating point or lose seven decimal places',()=
  assert.equal(decimal(units('9007199254740993.0000001')+units('0.0000002')),'9007199254740993.0000003');
  for(const x of [1,'1.00000001','1e-7','-1','0.1.1'])assert.throws(()=>units(x));
 });
-test('P2 — claimed return without journal entry cannot pass',async()=>{
+test('P2: claimed return without journal entry cannot pass',async()=>{
  const r=await run(ctx=>async op=>({status:'credit',operationId:op.id,customer:'Customer A',asset:'XLM',issuer:null,amount:op.amount}));
  assert.equal(r.passed,0);assert.ok(r.results[0].reasonCodes.includes('MISSING_JOURNAL_ENTRY'));assert.equal(r.results[0].actual.count,0);
 });
-test('P2 — recorded ledger entry, not optimistic return, decides actual',async()=>{
+test('P2: recorded ledger entry, not optimistic return, decides actual',async()=>{
  const r=await run(ctx=>{const deliver=good(ctx);return async op=>{await deliver(op);return {status:'reject'};}});
  assert.equal(r.failed,0); // misleading claimed return ignored
 });
-test('P2 — writes outside active delivery rejected and snapshots cannot mutate journal',()=>{
+test('P2: writes outside active delivery rejected and snapshots cannot mutate journal',()=>{
  const j=makeJournal();assert.throws(()=>j.ledger.credit({}),/active/);
  const mark=j.begin({transaction_hash:'x'});
  j.ledger.credit({operationId:'1',customer:'Customer A',asset:'XLM',issuer:null,amount:'1.0000001'});
@@ -93,7 +93,7 @@ const mutations={
  exception:()=>{throw Error('adapter fault')}
 };
 for(const [label,mutate] of Object.entries(mutations)){
- test('P2 — detects recorded journal error: '+label,async()=>{
+ test('P2: detects recorded journal error: '+label,async()=>{
   const r=await run(ctx=>{const deliver=good(ctx);return async op=>{
    if(op.amount!=='1.0000001')return deliver(op);
    const m=mutate(original(op));for(const x of Array.isArray(m)?m:[m])ctx.ledger.credit(x);
@@ -124,7 +124,7 @@ test('CLI policy and usage errors',()=>{
  assert.equal(cli('--policy','test/policy.json').status,0);
  for(const args of [['--unknown'],['--demo','--json'],['--adapter','./missing.js'],['--policy','package.json']]){const r=cli(...args);assert.equal(r.status,2);assert.ok(r.stderr);}
 });
-test('P1 — testnet and public proof data replay both adapters',async()=>{
+test('P1: testnet and public proof data replay both adapters',async()=>{
  for(const p of [proof,publicProof]){
   const example=await replayProof(p);assert.equal(example.operation.pass,true);assert.equal(example.hash.pass,false);
   assert.deepEqual(example.operation.actual.events.flat().map(x=>x.operationId),p.operations.map(x=>x.id));
@@ -155,24 +155,24 @@ function mockFetcher(p){
  return async url=>{assert.ok(url.startsWith('https://horizon-testnet.stellar.org/transactions/'+p.hash));
   return new Response(JSON.stringify(url.includes('/operations?')?{_embedded:{records:p.operations}}:{hash:p.hash,successful:true,operation_count:2,created_at:p.createdAt,ledger:p.ledger}),{status:200});};
 }
-test('P3 — import validates hash/network, fetches exact Horizon URLs and replays',async()=>{
+test('P3: import validates hash/network, fetches exact Horizon URLs and replays',async()=>{
  const imported=await fetchProof('testnet',proof.hash,mockFetcher(proof));const example=await replayProof(imported,'imported');
  assert.equal(example.origin,'imported');assert.equal(model(example,'hash').missing,'0.93');
 });
-test('P3 — invalid inputs never make a network request',async()=>{
+test('P3: invalid inputs never make a network request',async()=>{
  let calls=0;const f=async()=>{calls++;throw Error('unexpected')};
  for(const [n,h] of [['http://evil.test',proof.hash],['testnet','invalid'],['testnet',proof.hash+'/operations']])await assert.rejects(fetchProof(n,h,f));
  assert.equal(calls,0);
 });
-test('P3 — unsupported/mismatched asset, destination, op IDs and non-payment rejected',()=>{
+test('P3: unsupported/mismatched asset, destination, op IDs and non-payment rejected',()=>{
  for(const mutate of [p=>{p.operations[1].type='invoke_host_function'},p=>{p.operations[1].to=p.operations[1].from},p=>{p.operations[1].id=p.operations[0].id},p=>{p.operations[1].asset_type='credit_alphanum4'},p=>{p.operations.push(p.operations[0])}]){
   const p=structuredClone(proof);mutate(p);assert.throws(()=>validateProof(p));
  }
 });
-test('P3 — Horizon 404 returns a clear error',async()=>{
+test('P3: Horizon 404 returns a clear error',async()=>{
  await assert.rejects(fetchProof('testnet',proof.hash,async()=>new Response('{}',{status:404})),/Horizon HTTP 404/);
 });
-test('P3 — local import endpoint is read-only and returns generated replay',async()=>{
+test('P3: local import endpoint is read-only and returns generated replay',async()=>{
  const server=makeServer(mockFetcher(proof));
  await new Promise(r=>server.listen(0,'127.0.0.1',r));
  try{const url='http://127.0.0.1:'+server.address().port;

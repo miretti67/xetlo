@@ -1,6 +1,6 @@
 # Xetlo v0.4.2 · Local review
 
-Start with [the judge path](BUIDL.md). Run each service in a separate terminal from this directory.
+Start with [the quick demo and setup guide](README.md#try-xetlo-in-60-seconds). Run each service in a separate terminal from this directory.
 
     node scripts/serve.js
     python proof/independent.py
@@ -12,7 +12,7 @@ Use Python 3.11+ and Node 22+. On managed networks Node 24.22+ can use `node --u
 
 The Python standard-library receiver implements the README HTTP spec with SQLite in memory and a unique (run_id, operation_id) key. No Xetlo handler code is imported. The test is a local implementation exercise, with no outside team or production ledger involved.
 
-At http://127.0.0.1:4173/#connect enter each URL, confirm disposable staging and click Check staging endpoint. Use 127.0.0.1 exactly for CORS.
+At http://127.0.0.1:4173/#connect enter each URL, confirm disposable staging and click Run staging test. Use 127.0.0.1 exactly for CORS.
 
 * http://127.0.0.1:4311 passed. One native credit per operation, 102.55 and 0.93 XLM for customer-42.
 * http://127.0.0.1:4312 failed as intended. Operation 1 and operation 2 both had the wrong amount. Fault mode stores 0.01 XLM each. Synthetic amounts only.
@@ -24,7 +24,7 @@ See proof/PASS.png, FAIL.png, pass.log, fail.log and browser.log. Each log shows
 
 ## Regression results
 
-94/94 Node tests passed. The reference passes 12/12. The hash-only negative control fails case 9 as expected. See proof/tests.log, proof/build.log and proof/regression.log. Run npm run build, npm test and npm run demo. The disposable browser checks are described in README.md. Run python scripts/judge-check.py for the static-origin simulation. Its optional --live mode also expects a local Node server on port 4174 and testnet access.
+95/95 Node tests passed. The reference passes 12/12. The hash-only negative control fails case 9 as expected. See proof/tests.log, proof/build.log and proof/regression.log. Run npm run build, npm test and npm run demo. The disposable browser checks are described in README.md. The local accessibility suite covers reset behavior, touch targets, themes, sample reproducibility, motion preference changes and missing-media or missing-report fallback. See proof/accessibility-browser.json and scripts/accessibility-check.py. Run python scripts/judge-check.py for the static-origin simulation. Its optional --live mode also expects a local Node server on port 4174 and testnet access.
 
 ## Supplemental testnet counters
 

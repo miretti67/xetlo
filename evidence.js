@@ -38,7 +38,7 @@ async function fetchProof(network,hash,fetcher=fetch){
   let res;
   try {res=await fetcher(host+path,{signal:AbortSignal.timeout(12000),redirect:'error',headers:{accept:'application/json'}});}
   catch(err){throw Error(err.name==='TimeoutError'?'Horizon lookup timed out. Retry the request.':'Horizon network request failed. Check connectivity and network selection.')}
-  if(!res.ok)throw Error('Horizon HTTP '+res.status+(res.status===404?' — transaction not found on selected network':''));
+  if(!res.ok)throw Error('Horizon HTTP '+res.status+(res.status===404?': transaction not found on selected network':''));
   try {return await res.json();}
   catch(err){throw Error(err.name==='TimeoutError'?'Horizon lookup timed out. Retry the request.':'Horizon returned invalid JSON.')}
  };

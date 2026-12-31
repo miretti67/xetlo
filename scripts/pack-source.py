@@ -1,4 +1,4 @@
-"""Regenerate the judge-facing source ZIP; include review screenshots and exclude archives."""
+"""Regenerate the downloadable source ZIP; include review screenshots and exclude archives."""
 from pathlib import Path
 import zipfile
 root=Path(__file__).resolve().parents[1]

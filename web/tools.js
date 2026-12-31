@@ -15,7 +15,7 @@
   };
 
   const modes = [...document.querySelectorAll('[data-sample]')];
-  const controls = [...modes, $('trySample'), ...$('stagingForm').elements];
+  const controls = [...modes, $('trySample'), $('resetSample'), ...$('stagingForm').elements];
   let mode = 'correct';
   const status = $('checkStatus');
 
@@ -115,6 +115,11 @@
     showReady();
   }));
   $('trySample').addEventListener('click', () => check(true));
+  $('resetSample').addEventListener('click', () => {
+    mode = 'correct';
+    modes.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.sample === mode)));
+    showReady();
+  });
   $('baseUrl').addEventListener('input', () => {
     $('stagingConsent').checked = false;
     showReady();

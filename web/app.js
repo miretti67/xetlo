@@ -1,16 +1,6 @@
 'use strict';
 (()=>{
  const $=id=>document.getElementById(id);
- const data=window.XETLO_REPORT;
- const replay=window.XetloReplay;
- if(!data||!replay){$('verdict').textContent='Unavailable';$('replayResult').textContent='Replay data could not be loaded. Run node scripts/build-web.js from the source folder.';return;}
- const examples=[...data.proofs];
- let exampleIndex=Math.max(0,examples.findIndex(x=>x.proof.network==='public' && x.proof.operations[0].asset_code==='USDC')),mode='hash',coverageAdapter='reference',caseId=9,imported=null;
- const modeButtons=[...document.querySelectorAll('[data-mode]')];
- const coverageButtons=[...document.querySelectorAll('[data-coverage]')];
- const labels={Identify:'Right customer',Validate:'Right amount and asset',Protect:'Each payment exactly once'};
- const el=(tag,text,className)=>{const x=document.createElement(tag);if(text!==undefined)x.textContent=text;if(className)x.className=className;return x;};
- const current=()=>examples[exampleIndex];
  function selectTheme(dark){
   document.documentElement.dataset.theme=dark?'dark':'light';
   $('themeToggle').setAttribute('aria-pressed',String(dark));
@@ -20,6 +10,31 @@
   document.querySelector('[name=theme-color]').content=dark?'#0F0F0F':'#F5F5F7';
  }
  $('themeToggle').addEventListener('click',()=>selectTheme(document.documentElement.dataset.theme!=='dark'));
+ const navMenu=$('navMenu'), links=$('navLinks');
+ const setMenu=open=>navMenu.setAttribute('aria-expanded',String(open));
+ navMenu.addEventListener('click',()=>setMenu(navMenu.getAttribute('aria-expanded')!=='true'));
+ links.addEventListener('click',()=>setMenu(false));
+ document.addEventListener('click',event=>{if(!navMenu.contains(event.target))setMenu(false)});
+ document.addEventListener('focusin',event=>{if(!links.contains(event.target)&&event.target!==navMenu)setMenu(false)});
+ document.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&navMenu.getAttribute('aria-expanded')==='true'){setMenu(false);navMenu.focus()}
+ });
+ const motion=matchMedia('(prefers-reduced-motion: reduce)');
+ function stopLoader(){const p=$('loaderPreview');p.classList.remove('is-playing');p.setAttribute('aria-pressed','false');$('loaderLabel').textContent='Start preview'}
+ $('loaderPreview').addEventListener('click',()=>{if(motion.matches){stopLoader();$('loaderLabel').textContent='Motion disabled by system preference';return;}const on=$('loaderPreview').classList.toggle('is-playing');$('loaderPreview').setAttribute('aria-pressed',String(on));$('loaderLabel').textContent=on?'Checking deposits… (preview)':'Start preview';});
+ $('loaderDemo').addEventListener('toggle',()=>{if(!$('loaderDemo').open)stopLoader()});
+ motion.addEventListener('change',()=>{if(motion.matches)stopLoader()});
+ const data=window.XETLO_REPORT;
+ const replay=window.XetloReplay;
+ if(!data||!replay){document.querySelectorAll('[data-mode],#heroStart').forEach(b=>b.disabled=true);$('verdict').textContent='Static example';$('resultNote').textContent='Interactive replay data could not be loaded. The fixed example shows 102.55 USDC credited and 0.93 USDC missing; operation-ID crediting gives 103.48 USDC.';return;}
+ const examples=[...data.proofs];
+ const defaultExample=Math.max(0,examples.findIndex(x=>x.proof.network==='public' && x.proof.operations[0].asset_code==='USDC'));
+ let exampleIndex=defaultExample,mode='hash',coverageAdapter='reference',caseId=9,imported=null;
+ const modeButtons=[...document.querySelectorAll('[data-mode]')];
+ const coverageButtons=[...document.querySelectorAll('[data-coverage]')];
+ const labels={Identify:'Right customer',Validate:'Right amount and asset',Protect:'Each payment exactly once'};
+ const el=(tag,text,className)=>{const x=document.createElement(tag);if(text!==undefined)x.textContent=text;if(className)x.className=className;return x;};
+ const current=()=>examples[exampleIndex];
  function groupButtons(){
   $('proofChoices').replaceChildren(...examples.map((example,i)=>{
    const {proof,origin}=example;
@@ -31,7 +46,7 @@
  function renderReplay(){
   let m;
   try{m=replay.model(current(),mode);}
-  catch(error){$('simTitle').textContent='Replay unavailable';$('creditEvidence').textContent='Rebuild the report.';$('verdict').className='verdict fail';$('verdict').textContent='Unavailable';for(const id of ['actualTotal','currency','expectedTotal','missingTotal','creditCount'])$(id).textContent='—';$('operationRows').replaceChildren();$('resultNote').textContent='Inconsistent journal data. Rebuild the report before evaluation.';return;}
+  catch(error){$('simTitle').textContent='Replay unavailable';$('creditEvidence').textContent='Rebuild the report.';$('verdict').className='verdict fail';$('verdict').textContent='Unavailable';for(const id of ['actualTotal','currency','expectedTotal','missingTotal','creditCount'])$(id).textContent='N/A';$('operationRows').replaceChildren();$('resultNote').textContent='Inconsistent journal data. Rebuild the report before evaluation.';return;}
   const {proof,origin}=current();
   [...$('proofChoices').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===exampleIndex)));
   modeButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
@@ -66,8 +81,8 @@
   $('horizonLink').href=proof.horizon;$('explorerLink').href=proof.explorer;
   $('txHash').textContent=proof.hash;$('txHash').title=proof.hash;
   $('issuerAsset').textContent=asset;
-  $('issuer').textContent=issuer||'Native asset — no issuer';
-  $('issuer').title=issuer||'Native asset — no issuer';
+  $('issuer').textContent=issuer||'Native asset, no issuer';
+  $('issuer').title=issuer||'Native asset, no issuer';
   $('destination').textContent=proof.destination;$('destination').title=proof.destination;
   $('evidenceOperations').replaceChildren(...proof.operations.map(op=>{
    const r=el('div',undefined,'evidence-op');r.append(el('code',op.id),el('b',op.amount.replace(/(\.\d{2})0+$/,'$1')+' '+op.asset_code));return r;
@@ -76,26 +91,14 @@
  }
  function activateReplay(nextMode){mode=nextMode;renderReplay();}
  modeButtons.forEach(b=>b.addEventListener('click',()=>activateReplay(b.dataset.mode)));
+ $('resetReplay').disabled=false;
+ $('resetReplay').addEventListener('click',()=>{exampleIndex=defaultExample;mode='hash';renderReplay();renderEvidence();$('announcement').textContent='Replay reset to Public USDC and transaction hash. '+$('announcement').textContent;});
  function scrollReplay(){const r=$('replay');r.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});r.focus({preventScroll:true});}
  $('heroStart').addEventListener('click',()=>{activateReplay('operation');scrollReplay()});
  document.querySelectorAll('[data-try]').forEach(button=>button.addEventListener('click',()=>{
   activateReplay(mode==='hash'?'operation':'hash');
   scrollReplay();
  }));
- const navMenu=$('navMenu'), links=$('navLinks');
- const setMenu=open=>navMenu.setAttribute('aria-expanded',String(open));
- navMenu.addEventListener('click',()=>setMenu(navMenu.getAttribute('aria-expanded')!=='true'));
- links.addEventListener('click',()=>setMenu(false));
- document.addEventListener('click',event=>{if(!navMenu.contains(event.target))setMenu(false)});
- document.addEventListener('focusin',event=>{if(!links.contains(event.target)&&event.target!==navMenu)setMenu(false)});
- document.addEventListener('keydown',event=>{
-  if(event.key==='Escape'&&navMenu.getAttribute('aria-expanded')==='true'){setMenu(false);navMenu.focus()}
- });
- const motion=matchMedia('(prefers-reduced-motion: reduce)');
- function stopLoader(){const p=$('loaderPreview');p.classList.remove('is-playing');p.setAttribute('aria-pressed','false');$('loaderLabel').textContent='Start preview'}
- $('loaderPreview').addEventListener('click',()=>{if(motion.matches){stopLoader();$('loaderLabel').textContent='Motion disabled by system preference';return;}const on=$('loaderPreview').classList.toggle('is-playing');$('loaderPreview').setAttribute('aria-pressed',String(on));$('loaderLabel').textContent=on?'Checking deposits… (preview)':'Start preview';});
- $('loaderDemo').addEventListener('toggle',()=>{if(!$('loaderDemo').open)stopLoader()});
- motion.addEventListener('change',()=>{if(motion.matches)stopLoader()});
  async function copy(button,value){
   try{await navigator.clipboard.writeText(value);button.textContent='Copied';}
   catch{button.textContent='Copy failed';}
@@ -123,7 +126,7 @@
    if(!actions.length){const r=el('div',undefined,'entry-row');r.append(el('strong','Delivery '+(i+1)+' · No journal entry'));rows.push(r);}
    actions.forEach(a=>{
     const r=el('div',undefined,'entry-row');r.append(el('strong',a.status==='credit'?a.customer+' · '+a.amount+' '+a.asset:'Delivery '+(i+1)+' · '+a.status),el('code','Operation '+a.operationId));
-    if(a.status==='credit')r.append(el('code',a.issuer?'Issuer '+a.issuer:'Native asset — no issuer'));
+    if(a.status==='credit')r.append(el('code',a.issuer?'Issuer '+a.issuer:'Native asset, no issuer'));
     r.append(el('code',a.reason,'entry-reason'));rows.push(r);
    });
   });return rows;

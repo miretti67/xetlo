@@ -95,14 +95,14 @@
     } catch {
       throw Error(method + (signal.aborted ? ' timed out.' : ' could not reach Stellar testnet RPC. Check network and browser access.'));
     }
-    if (!response.ok) throw Error(method + ' returned HTTP ' + response.status + ' — ' + body.slice(0, 200));
+    if (!response.ok) throw Error(method + ' returned HTTP ' + response.status + ': ' + body.slice(0, 200));
     let data;
     try { data = JSON.parse(body); } catch { throw Error(method + ' returned a non-JSON response.'); }
     if (data?.error) {
       const message = String(data.error.message || data.error.code);
       const help = /range|oldest|retention|before|ledger/i.test(message)
         ? ' The window may be outside RPC retention. Start a fresh query.' : '';
-      throw Error(method + ' — ' + message + help);
+      throw Error(method + ': ' + message + help);
     }
     if (!data?.result || data.id !== 1 || data.jsonrpc !== '2.0') throw Error('Invalid RPC response for ' + method + '.');
     return data.result;

@@ -81,7 +81,7 @@ for(const [index,step] of ['POST operation 1','POST operation 2','POST retry ope
     let i=0;
     const fetcher=async(url,{signal})=>i++===index?new Promise((resolve,reject)=>signal.addEventListener('abort',()=>reject(signal.reason))):Response.json({});
     const r=await runCheck({...options,fetcher,timeout:10});
-    assert.match(r.error,new RegExp(step+' .*Timed out'));
+    assert.match(r.error,new RegExp(step+': .*Timed out'));
     assert.equal(r.pass,undefined);
     assert.equal(r.trace.length,index+1);
   });
@@ -94,7 +94,7 @@ test('network error explains CORS with page origin',async()=>{
 });
 test('HTTP status with truncated body',async()=>{
   const r=await runCheck({...options,fetcher:async()=>new Response('bad'.repeat(200),{status:503})});
-  assert.match(r.error,/HTTP 503 .*bad.*…/);
+  assert.match(r.error,/HTTP 503: .*bad.*…/);
   assert.equal(r.trace[0].response.length,301);
   assert.equal(r.pass,undefined);
 });
@@ -142,4 +142,15 @@ test('blind sample overcredits while hash-only sample loses the second payment',
 test('credit comparison accepts reordered rows but rejects duplicate substitution at count two',()=>{
   assert.equal(verdict(expected,[two,one]).pass,true);
   assert.equal(verdict(expected,[one,one]).pass,false);
+});
+
+test('built-in sample inputs, outcomes and request traces are exactly reproducible', async () => {
+  for (const sample of ['correct', 'faulty', 'blind']) {
+    const first = await runCheck({sample, fetcher: () => assert.fail('external call')});
+    const second = await runCheck({sample, fetcher: () => assert.fail('external call')});
+    assert.deepEqual(second, first);
+    assert.deepEqual(second.expected.map(op => op.amount), ['102.55', '0.93']);
+    assert.equal(second.pass, sample === 'correct');
+    assert.equal(second.actual.length, {correct:2,faulty:1,blind:3}[sample]);
+  }
 });

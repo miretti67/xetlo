@@ -11,3 +11,13 @@
 .xetlo-motion-footer {display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;color:var(--muted);font-size:.875rem;}
 .xetlo-motion-footer .xetlo-motion-control {margin:0;}
 @media(max-width:520px){.xetlo-motion-footer{flex-wrap:wrap;font-size:.8125rem;}}
+
+/* The accessible walkthrough is available whether or not media loads. */
+.walkthrough-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));list-style:none;margin:0 auto 18px;padding:0;gap:10px;max-width:1088px}
+.walkthrough-steps li{display:flex;min-width:0}
+.walkthrough-steps a{display:flex;flex-direction:column;gap:7px;min-height:84px;width:100%;padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:var(--paper);text-decoration:none;color:var(--ink)}
+.walkthrough-steps strong{color:var(--accent-text);font-size:.96rem}
+.walkthrough-steps span{color:var(--muted);font-size:.86rem;line-height:1.5}
+.walkthrough-steps a:hover strong{text-decoration:underline;text-underline-offset:3px}
+.xetlo-motion-control{min-height:44px}
+@media(max-width:760px){.walkthrough-steps{grid-template-columns:1fr}.walkthrough-steps a{min-height:70px}}
